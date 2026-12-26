@@ -192,14 +192,60 @@ def check_files(archive, directory, *, stage, ram_path, saved_path, ram_roles, s
     return result
 
 
+def _classify_snapshot(before, after, observed, fields):
+    """Classify known selected values; all existing preservation checks apply.
+
+    A mixed snapshot is evidence to inspect, never a resume/restore permission.
+    No new target, save action or write precondition is generated here.
+    """
+    expected = {chip: dict(rows) for chip, rows in before.items()}
+    counts = dict.fromkeys(('source', 'target', 'unchanged'), 0)
+    for field in fields:
+        key = field['key']
+        old, new = before['AP'][key].data, after['AP'][key].data
+        actual = observed['AP'].get(key)
+        if actual is None or actual.data not in (old, new):
+            raise ValueError('Selected setting outside the frozen source/target pair')
+        kind = 'unchanged' if old == new else 'source' if actual.data == old else 'target'
+        counts[kind] += 1
+        # Only the value is allowed to vary. Compare observed reset, attr,
+        # allocation, field set, CP protection and all unselected values below.
+        expected['AP'][key] = replace(before['AP'][key], data=actual.data)
+    return {**_check_snapshot(expected, observed), 'selected_value_counts': counts}
+
+
+def classify_files(archive, directory, *, ram_path, saved_path, ram_roles, saved_roles):
+    """Read supplied files only; no live provenance, stability or recovery claim."""
+    with b._open_bundle(archive, directory) as (policy, inputs, review, binding):
+        program._sources(archive, policy)
+        contract, before, after = _build(policy, inputs, review, binding)
+        observations = {}
+        for state, path, roles in (('ram', ram_path, ram_roles), ('saved', saved_path, saved_roles)):
+            raw = c.bounded_read(path, bk4.MAX_SNAPSHOT)
+            observed, _ = _snapshot(raw, roles)
+            observations[state] = {**_classify_snapshot(before[state], after[state], observed, contract['fields']),
+                                   'sha256': w.sha(raw), 'roles': roles}
+        counts = {key: sum(v['selected_value_counts'][key] for v in observations.values())
+                  for key in ('source', 'target', 'unchanged')}
+        classification = ('KNOWN_MIXTURE' if counts['source'] and counts['target'] else
+                          'SOURCE_VALUES' if counts['source'] else
+                          'TARGET_VALUES' if counts['target'] else 'SOURCE_AND_TARGET_IDENTICAL')
+        result = {**_result(policy, binding, contract), 'phase': 'SNAPSHOT_VALUES_CLASSIFIED',
+                  'classification': classification, 'observations': observations,
+                  'provided_snapshot_scope_checked_offline': True,
+                  'same_session_or_stability_verified': False, 'recovery_authorized': False,
+                  'resume_allowed': False, 'programs_resources_and_live_evidence_required': True}
+    return result
+
+
 def main(argv=None):
     parser = b.t._Parser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest='command', required=True, parser_class=b.t._Parser)
-    for name in ('review', 'check'):
+    for name in ('review', 'check', 'classify'):
         command = commands.add_parser(name, allow_abbrev=False)
         for option in ('archive', 'directory', 'output'): command.add_argument('--' + option, required=True)
-        if name == 'check':
-            command.add_argument('--stage', choices=STAGES, required=True)
+        if name == 'check': command.add_argument('--stage', choices=STAGES, required=True)
+        if name != 'review':
             for state in ('ram', 'saved'):
                 command.add_argument('--' + state, required=True)
                 command.add_argument('--' + state + '-roles', type=int, nargs=2, choices=(0, 1), required=True,
@@ -209,12 +255,19 @@ def main(argv=None):
         print('Offline settings plan rejected: INVALID_ARGUMENTS', file=sys.stderr); return 2
     try:
         output = program._output_path(args.output, args.directory)
-        result = (review_bundle(args.archive, args.directory) if args.command == 'review' else
-                  check_files(args.archive, args.directory, stage=args.stage, ram_path=args.ram, saved_path=args.saved,
-                              ram_roles=dict(zip(('AP', 'CP'), args.ram_roles)), saved_roles=dict(zip(('AP', 'CP'), args.saved_roles))))
+        if args.command == 'review':
+            result = review_bundle(args.archive, args.directory)
+        else:
+            kwargs = dict(ram_path=args.ram, saved_path=args.saved,
+                          ram_roles=dict(zip(('AP', 'CP'), args.ram_roles)),
+                          saved_roles=dict(zip(('AP', 'CP'), args.saved_roles)))
+            result = (check_files(args.archive, args.directory, stage=args.stage, **kwargs) if args.command == 'check'
+                      else classify_files(args.archive, args.directory, **kwargs))
         program._save_report(output, result)
-        summary = encoded({'phase': result['phase'], 'write_count': result['settings_contract']['forward']['write_count'],
-                           'device_operations_enabled': False}).decode()
+        summary = encoded({'phase': result['phase'], 'device_operations_enabled': False,
+                           **({'classification': result['classification'], 'resume_allowed': False}
+                              if args.command == 'classify' else
+                              {'write_count': result['settings_contract']['forward']['write_count']})}).decode()
         if sys.stdout.write(summary) != len(summary): raise OSError('Incomplete summary output')
         sys.stdout.flush(); return 0
     except (ValueError, OSError, KeyError, TypeError, StopIteration, struct.error, zipfile.BadZipFile) as error:

@@ -1,0 +1,48 @@
+{
+  "schema": "a7c2-backup-loader-source-audit/1",
+  "purpose": "Fixed v2.1 WBI native sequence and runtime reference; offline development, no camera authorization",
+  "repository": "https://github.com/QAQLeonard/a7c2-fl23-research",
+  "tag": "v2.1",
+  "commit": "7e54d60b458847f1befa6cfd614fbf004b8b0b90",
+  "archive_bytes": 331887,
+  "archive_sha256": "8c6c30448219f4e865e8005d2ffa789248e984d73b0f9342035f7065a1a232f7",
+  "baseline_lock_sha256": "8e5467b6f853918fb6d90b8589fc7b2b21466848531a13b1c634ab4bd9429e71",
+  "camera_integration_enabled": false,
+  "files": {
+    "LICENSE": {
+      "bytes": 1234,
+      "sha256": "c592870a8504689cbe03449c2ae582ba6517716c9e0cd2f880cea50c187d16e9",
+      "git_blob_sha1": "2b7e2d9e9a4220a6839d81737d4b4bb00689120a"
+    },
+    "src/fl23/LICENSE": {
+      "bytes": 1234,
+      "sha256": "c592870a8504689cbe03449c2ae582ba6517716c9e0cd2f880cea50c187d16e9",
+      "git_blob_sha1": "2b7e2d9e9a4220a6839d81737d4b4bb00689120a"
+    },
+    "src/looks/LICENSE": {
+      "bytes": 1234,
+      "sha256": "c592870a8504689cbe03449c2ae582ba6517716c9e0cd2f880cea50c187d16e9",
+      "git_blob_sha1": "2b7e2d9e9a4220a6839d81737d4b4bb00689120a"
+    },
+    "src/fl23/native/wbi.c": {
+      "bytes": 4111,
+      "sha256": "d81109dcb5234e7a643e68e79d3ff7d300cf1935de9ee2bf6599969f5babcf32",
+      "git_blob_sha1": "24befbffe7eced090c65c8d8b2c3d409647adc37"
+    },
+    "src/fl23/native/runtime.c": {
+      "bytes": 2007,
+      "sha256": "4956ffc18d5d4933b9c05133904799ccea9a959ecfa11100d5af2c51eaf454b1",
+      "git_blob_sha1": "6d76f3c1f2e98a96a95293280024646bed9a0beb"
+    },
+    "src/looks/looktool/devicejob.py": {
+      "bytes": 36677,
+      "sha256": "b56f6ed9289f02b9e8f6919b1dee161c239daeeda3fff8346b269938e8ec8cfa",
+      "git_blob_sha1": "bd02588aef71208eb826bb0c472685f97bd58004"
+    },
+    "src/fl23/core.py": {
+      "bytes": 8774,
+      "sha256": "efa0896f0fd18c62d165d64f0cb4ffb4852ae1d2ca4b7c24e6d53331e7eb7b52",
+      "git_blob_sha1": "62149d92bd957d55bf7240f240f9a31f70023d7e"
+    }
+  }
+}

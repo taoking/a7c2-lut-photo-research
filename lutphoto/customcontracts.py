@@ -15,8 +15,11 @@ from ._vendor.sonycontracts import devicesettings, resources
 from .io import write_bytes_new
 
 MAX_RESOURCE = 1024 * 1024
-MAX_JSON = 2 * 1024 * 1024
-MAX_RECORDS = 4096
+# Actual stock scope has 6553 AP records; four canonical states exceed 2 MiB.
+# Retain finite record, JSON, nesting/node and aggregate decoded-byte bounds.
+MAX_JSON = 4 * 1024 * 1024
+MAX_RECORDS = 8192
+MAX_SETTINGS_COPY = 16 * 1024 * 1024
 MAX_VALUE = 65535
 LAYOUTS = {'standalone': tuple(range(0x0200ab2c, 0x0200ab32)),
            'legacy-six': resources.LABEL_IDS}
@@ -182,7 +185,7 @@ def hex_bytes(text):
 def snapshot(value):
     if not isinstance(value, dict) or set(value) != {'AP', 'CP'}:
         raise ValueError('Expected decoded AP/CP snapshot')
-    result = []
+    result = []; copied = 0
     for chip in ('AP', 'CP'):
         rows = value[chip]
         if not isinstance(rows, dict) or len(rows) > MAX_RECORDS:
@@ -195,7 +198,13 @@ def snapshot(value):
                 raise ValueError('Invalid decoded setting')
             if type(row['attr']) is not int or not 0 <= row['attr'] <= 255:
                 raise ValueError('Invalid setting attribute')
-            records[int(key, 16)] = Record(hex_bytes(row['data']), row['attr'])
+            text = row['data']
+            if not isinstance(text, str):
+                raise ValueError('Expected setting hex text')
+            copied += len(text) // 2
+            if copied > MAX_SETTINGS_COPY:
+                raise ValueError('Decoded settings copy budget exceeded')
+            records[int(key, 16)] = Record(hex_bytes(text), row['attr'])
         result.append(records)
     if not set(devicesettings.PROTECTED) <= result[1].keys():
         raise ValueError('Protected CP unit missing')

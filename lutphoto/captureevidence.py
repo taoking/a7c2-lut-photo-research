@@ -202,7 +202,7 @@ class _Evidence(i._Evidence):
         return valid and not self.issues
 
 
-def _read_receipt(path):
+def _read_receipt_with_digest(path):
     """One explicit private ordinary file, bounded and unchanged; no search."""
     path,parent=i._parent(path)
     fd=None
@@ -219,7 +219,7 @@ def _read_receipt(path):
             raw.extend(block)
         if (len(raw)!=before.st_size or i._stamp(before)!=i._stamp(os.fstat(fd))
                 or i._stamp(before)!=i._stamp(os.stat(path.name,dir_fd=parent,follow_symlinks=False))):raise ValueError('Receipt changed')
-        return i._json(bytes(raw))
+        return i._json(bytes(raw)), hashlib.sha256(raw).hexdigest()
     finally:
         error=None
         for handle in (fd,parent):
@@ -228,6 +228,13 @@ def _read_receipt(path):
             except BaseException as cleanup:
                 if error is None:error=cleanup
         if error is not None:raise error
+
+
+def _read_receipt(path, *, expected_sha256=None):
+    value, digest = _read_receipt_with_digest(path)
+    if expected_sha256 is not None and digest != expected_sha256:
+        raise ValueError('Receipt differs from independent fingerprint')
+    return value
 
 
 def _diagnostics_match(records,checkpoint):

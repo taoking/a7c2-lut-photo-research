@@ -22,6 +22,7 @@ def _snapshot_bytes(raw, roles):
     images = bk4.parse_snapshot(raw)
     decoded, scoped = bk4.project(images, roles)
     return c.snapshot(decoded), scoped, {'sha256': p.w.sha(raw), 'bytes': len(raw),
+            'reset_decoding_profile': bk4.RESET_PROFILE,
             'images': [bk4.image_summary(i) for i in images]}
 
 

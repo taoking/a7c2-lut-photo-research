@@ -1,0 +1,207 @@
+{
+  "schema": "a7c2-observer-lab-check/1",
+  "backend": "host",
+  "status": "passed",
+  "execution_system": "Darwin",
+  "execution_architecture": "aarch64",
+  "execution_machine": "arm64",
+  "cases": [
+    {
+      "case": "success",
+      "native_status": 0,
+      "report_accepted": true,
+      "already_ST": true,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "mem-open-error",
+      "native_status": -13,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "guard-mismatch",
+      "native_status": -84,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "guard-short-read",
+      "native_status": -5,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "current-changed",
+      "native_status": -84,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "array-changed",
+      "native_status": -84,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "non-st",
+      "native_status": 0,
+      "report_accepted": true,
+      "already_ST": false,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "non-root",
+      "native_status": -22,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "maps-read-error",
+      "native_status": -5,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 248,
+      "probe_bytes": 112,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "array-read-error",
+      "native_status": -5,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "report-open-error",
+      "native_status": 0,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 0,
+      "probe_bytes": 171,
+      "result_write_calls": 0,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "short-report-writes",
+      "native_status": 0,
+      "report_accepted": true,
+      "already_ST": true,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 36,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "report-eintr-three",
+      "native_status": 0,
+      "report_accepted": true,
+      "already_ST": true,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 4,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "report-eintr-four",
+      "native_status": 0,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 0,
+      "probe_bytes": 171,
+      "result_write_calls": 4,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "report-zero-write",
+      "native_status": 0,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 0,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "partial-report-error",
+      "native_status": 0,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 7,
+      "probe_bytes": 171,
+      "result_write_calls": 2,
+      "expected_outcome_observed": true
+    },
+    {
+      "case": "probe-unlink-error",
+      "native_status": -22,
+      "report_accepted": false,
+      "already_ST": null,
+      "observer_bytes": 248,
+      "probe_bytes": 171,
+      "result_write_calls": 1,
+      "expected_outcome_observed": true
+    }
+  ],
+  "provenance": {
+    "probe_source_sha256": "ce7ec941bdd622b706873f08f499968af65750fe82354967167059df1c5d3232",
+    "observer_source_sha256": "1aa2a4716e738b1cc7f63b549fd55ab380e51fddc507f448a81a854c8618f62c",
+    "test_source_sha256": {
+      "probe.c": "9d8dfcd23be7d42b7f822e12a8d17f9b747b9215aa45594d13a1b72ee693720e",
+      "observer.c": "05542fec054545eabd58012e6276384e4a6a7e7c6ef7d5e225ebe1d150c80814",
+      "manifest.h": "bd17d34b5fe6e383e0238f1f8119446682eb873f06f67d711ccbc02f575d1347",
+      "driver.c": "f8432dfeadb3a139316dea168e40188c85d5910ab95a3fe1c40ca6d214aea1b6"
+    },
+    "probe_syscall_adapter_replaced": true,
+    "observer_entry_renamed": true,
+    "camera_source_or_pins_modified": false,
+    "synthetic_manifest": true
+  },
+  "binary": {
+    "sha256": "ba00746671c1e8efae2f1367f16cabaa7c71b02bae86238fd1ad30a3271de529",
+    "bytes": 37104,
+    "static_executable": false
+  },
+  "container_image": null,
+  "native_C_body_executed": true,
+  "aarch64_linux_test_executed": false,
+  "production_camera_ELF_executed": false,
+  "real_camera_io": false,
+  "qemu_executed": false,
+  "device_write_authorized": false,
+  "J5_accepted": false
+}

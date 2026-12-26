@@ -1,5 +1,9 @@
 # 致谢与贡献边界
 
+2026年11月6日后续的[写前运行观察组件](docs/J5-RUNTIME-OBSERVE.md)继续使用同一固定3.0.3的原始`probe.c`、原厂模型地址与函数守卫，并新增本地`runtime_observe.c`：双读当前项/18项基础、独立构建标记及248字节报告，不调用原厂setter。QAQLeonard的原始probe/模型定位及报告设计署名与MIT许可保持；本项目补充受限观察、报告关联、同端口调用和电脑端故障测试，没有迁入dev修改或分发机身数据。原probe只在离线编译中使用，未在相机执行。
+
+2026年11月6日的[运行ST报告与数组契约](docs/J5-RUNTIME-BINDING.md)参考QAQLeonard固定v3.0.3提交`782785641ca9f8b984940c7274b48706219e0da4`的`runtimebindings.py`、`look_bindings.c`及`probe.c`。新增[七文件来源清单](research/upstream-runtime-binding.lock.json)只记录摘要，不替换原v2.1锁或程序基线；该提交的LICENSE与已保留的[完整MIT许可](lutphoto/_vendor/sonycontracts/LICENSE.txt)字节一致。原厂函数定位、运行模型和报告设计归原作者；本项目补充单槽限制、严格元数据比较及明确的恢复缺口。原C仅在私人临时目录编译检查，未接入设备执行，也没有复制dev修复或重新声明其许可。
+
 ## macOS 适配来源：MDHan/a7c2-fl23-macos
 
 本研究仓库继承 [MDHan/a7c2-fl23-macos](https://github.com/MDHan/a7c2-fl23-macos) 的 macOS 适配、测试、文档及提交历史，研究起点为提交 `5babef40bba986efdd0573380c0ff9f8a027495c`。原有版权和 MIT 声明保留；新增机外 LUT 工具与只读研究不改变原作者的贡献归属，也不扩大已有实机验证范围。
@@ -8,7 +12,9 @@
 
 本项目直接依赖 [QAQLeonard/a7c2-fl23-research](https://github.com/QAQLeonard/a7c2-fl23-research)，固定提交 [`dd01c07a2a5df004d709595a43ebafe81bbd8fae`](https://github.com/QAQLeonard/a7c2-fl23-research/tree/dd01c07a2a5df004d709595a43ebafe81bbd8fae)。感谢原作者公开研究结果、源代码和验证边界。 原安装器继续使用该固定版本；新增原生拟合方向另行审计 [v2.1 提交 7e54d60b…](https://github.com/QAQLeonard/a7c2-fl23-research/tree/7e54d60b458847f1befa6cfd614fbf004b8b0b90)，上游 looktool 算法、原生表研究和设备流程均归原作者，见[审计与复用边界](docs/UPSTREAM-V2.1-AUDIT.md)。
 
-N2 离线工具原样接入该 v2.1 的 `native.py`、`color.py` 与 `calibration.py`，表编码/预测、平滑约束拟合、基础颜色函数及配对逆 ST 标定归上游作者；本仓库新增有界输入接入、来源保护、照片/掩码比较及误差报告。三个源文件、完整哈希和 MIT 许可见[固定算法目录](lutphoto/_vendor/sonylooks/README.md)。没有接入上游设备模块或固件资产。
+N2 离线工具原样接入该 v2.1 的 `native.py`、`color.py` 与 `calibration.py`，表编码/预测、平滑约束拟合、基础颜色函数及配对逆 ST 标定归上游作者；2026-11-01另原字节接入`references.py`的DCP外观参考渲染，保留原作者和MIT许可。本仓库新增有界输入接入、来源保护、照片/掩码比较及误差报告；DCP包装层增加显式转换/强度和数值检查，不宣称完整Adobe渲染。四个源文件、完整哈希和 MIT 许可见[固定算法目录](lutphoto/_vendor/sonylooks/README.md)。没有接入上游设备模块或固件资产。
+
+2026-11-06的`workerbuild/workerinvoke`复用固定v2.1程序/名称元数据与原C，单次调用顺序改编自QAQLeonard的`devicesession.invoke`，临时文件编码依据其`src/fl23/transport.py`及ma1co Sony-PMCA-RE。来源已固定在worker/backup-loader清单，原MIT许可与QAQLeonard、ma1co、ajalt署名保留。本项目补充同句柄有界接入、持久意图、失败停止及私人产物保存；尚无完整安装/恢复入口或真机执行证据，见[组件说明](docs/J5-WORKER-INVOCATION.md)。
 
 第74轮的Senser文件/快照读包修正参考QAQLeonard 3.0.3共享运行时的按长度接收与空传输处理，固定提交`782785641ca9f8b984940c7274b48706219e0da4`，来源文件/测试摘要及复用边界见[第74轮记录](research/LUT链路调查记录-第七十四轮.md)。保留QAQLeonard与ma1co署名和MIT许可；以本项目既有被动解析器作最小适配，没有导入上游运行时、直接CP写前收尾、自动重试/救援或固件资产，旧安装器与固定材料策略不变。
 
@@ -90,3 +96,13 @@ USB 服务协议来自 [ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-R
 第六十五轮[独立机外预览/诊断](docs/COMPUTER-ONLY-PREVIEW.md)与[摄影准备工作表](docs/PHOTO-ACCEPTANCE-CHECKLIST.md)由本项目编写，继续复用QAQLeonard固定v2.1的原生拟合/编码/坐标模型和既有N2图像/误差实现，原vendored源码/许可保持；不引入新的设备代码、模拟SDK、固件资产或真实机身材料。暂定模型预览、超限报告与自制CLI演练不构成Sony ST、机内色彩或恢复验证。
 
 第78轮参考[YuuLuo固定研究脚本](https://github.com/YuuLuo/a7c2-camera-tools/blob/f124d87c26110a82db54775bfa64a0843ff21410/macos/mac_service_readonly/sony-service-research/service_probe.py)记录的START PIPE行为，以及已固定PMCA协议与本项目第77轮错误码证据，在现有借用端口内编写限定处理。该项目原创代码声明GPL-3.0-only，见[此前许可记录](docs/A7C2-CAMERA-TOOLS-ANALYSIS.md)；本轮未导入或复制其文件、注释或模块，不将它列为MIT代码来源。协议现象与研究贡献归原作者；本项目新增精确SDK异常类型/数字码、普通侧首次调用、描述符边界、暂定状态和完整认证要求，见[第78轮记录](research/LUT链路调查记录-第七十八轮.md)。保留已有QAQLeonard、ma1co及ajalt署名和许可。
+
+## J5启动观察和WBI接续（2026-11-07）
+
+新增启动观察复用固定QAQLeonard v3.0.3 probe与既有模型观察；AP范围参考固定v2.1 runtime并加入已核验单槽包的AP变更字节，WBI使用固定v2.1原样C。新[来源清单](research/upstream-reload.lock.json)核对原归档和七份源码/许可，不替换旧锁或迁入dev偏移。新本地观察、预算及报告代码与上游原样WBI分别说明，见[实现与验证](docs/J5-RELOAD-BUDGET.md)。仅离线编译/测试，没有真机启动收尾或恢复证据。
+
+## 上游格式与清理行为审阅（2026-11-13）
+
+直接上游已更名为[QAQLeonard/a7c2-tools](https://github.com/QAQLeonard/a7c2-tools)。本次固定dev提交`e86ff3de980cdf38a1282637e7e94ce3b0f956ec`，参考`lookfile.py`及其组件schema实现独立离线外层／色表检查；参考`devicesession.invoke`的全临时集合检查和保留报告原则，修正本地清理顺序及请求计数。格式与行为研究归上游；没有复制其新运行模块、固件资产或色彩标定库，也不将dev标记为MIT。现有固定来源和各自许可均保持。
+
+本次另审阅Hearts-Ace的[Color Lab](https://github.com/Hearts-Ace/sony-r5-colorlab)、R5固件及injectiver的A7CR工具，未导入其代码或跨机型参数。当前上游PolyForm声明、Color Lab目录许可和旧固定版本许可分别对待；具体提交、证据及未迁入范围见[分析报告](docs/UPSTREAM-ANALYSIS-2026-11-13.md)和[研究快照](research/upstream-status-2026-11-13.json)。

@@ -145,33 +145,47 @@ class _OwnedPort(r._Port):
         self.owner,self.channel,self.budget,self.pid=owner,channel,channel.budget,owner.key.pid
         if owner.host.budget is not self.budget:raise TypeError('One host/auth/material budget required')
         self.started=self.authenticated=self.stopped=self.unknown=False
+        self.io_observation=None
         if type(owner.device) is _Handle and owner.device.protocol is not None:
             owner.device.protocol._requests=channel.requests
 
-    def _ready(self):
+    def _ready(self,phase=None):
         o=self.owner
+        if phase is not None:self.io_observation['boundary']=phase+'_GUARD'
         if o.closed or o.unknown or o.transition or o.host.blocked or not o.claimed or self.unknown:
             raise RuntimeError('Stopped owned protocol capability')
         o.host.check()
+        if phase is not None:self.io_observation['boundary']=phase+'_DESCRIPTOR'
         if o.host.ops.descriptor(o.device)!=o.profile:raise ValueError('Owned descriptor changed')
+        if phase is not None:self.io_observation['boundary']=phase+'_CHECK'
         o.host.check()
 
     def _io(self,kind,data=None,*,maximum=0,timeout=5000):
+        self.io_observation={'boundary':'PRE_GUARD','returned_bytes':None}
         try:
-            self._ready();remaining=int((self.budget.deadline-self.budget.clock())*1000)
+            self._ready('PRE');remaining=int((self.budget.deadline-self.budget.clock())*1000)
             if type(timeout) is not int or not 0<timeout or remaining<=0:raise TimeoutError('Owned protocol deadline expired')
             timeout=min(5000,timeout,remaining);o=self.owner;ops=o.host.ops
+            allocation=getattr(self.channel,'_job_allocation',None)
+            if allocation is not None and self.channel.active:
+                timeout=min(timeout,allocation.material_timeout_ms())
+            self.io_observation['boundary']='SDK_CALL'
             if kind=='control':result=ops.control(o.device,*data,b'',timeout)
             elif kind=='write':result=ops.write(o.device,o.outgoing,data,timeout)
             elif kind=='read':result=ops.read(o.device,o.incoming,maximum,timeout)
             else:raise ValueError('Fixed owned I/O kind required')
+            self.io_observation['boundary']='RESULT_CHECK'
+            if kind=='read':
+                size=len(result) if type(result) is bytes or type(result) is array and result.typecode=='B' else None
+            else:size=result if type(result) is int else None
+            if type(size) is int and 0<=size<=65536:self.io_observation['returned_bytes']=size
             if kind!='read':
                 if type(result) is not int or result!=(0 if kind=='control' else len(data)):raise ValueError('Explicit full owned transfer required')
             else:
                 if type(result) not in (bytes,array) or type(result) is array and result.typecode!='B' or len(result)>maximum:
                     raise ValueError('Bounded owned byte response required')
                 result=result if type(result) is bytes else result.tobytes()
-            self._ready();return result
+            self._ready('POST');self.io_observation['boundary']='COMPLETE';return result
         except BaseException:
             self.unknown=self.owner.unknown=True;raise
 

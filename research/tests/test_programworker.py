@@ -181,7 +181,9 @@ class ProgramWorkerTests(unittest.TestCase):
 
     def test_outputs_existing_inside_bundle_shared_parent_or_repository_are_refused(self):
         self.create(); existing = self.root / 'existing'; existing.write_bytes(b'KEEP')
-        shared = self.root / 'shared'; shared.mkdir(mode=0o755)
+        shared = self.root / 'shared'
+        shared.mkdir()
+        shared.chmod(0o755)  # Exercise the shared-parent guard even under umask 077.
         for path in (existing, self.directory / 'evidence/new.json', shared / 'report', q.b.p.w.ROOT / 'NO-REPORT'):
             code, out, _ = self.cli(self.args(path)); self.assertEqual((code, out), (1, ''))
         self.assertEqual(existing.read_bytes(), b'KEEP'); self.assertFalse((self.directory / 'evidence/new.json').exists())

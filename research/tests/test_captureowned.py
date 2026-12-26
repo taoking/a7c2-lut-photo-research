@@ -240,7 +240,7 @@ class OwnedTests(unittest.TestCase):
         seen=[];ready=o._OwnedPort._ready;query=o.m._Owner.query
         def remember(budget):
             seen.append((id(budget),budget.deadline));self.assertEqual(budget.deadline,1200)
-        def protocol(port):remember(port.budget);return ready(port)
+        def protocol(port,phase=None):remember(port.budget);return ready(port,phase)
         def identity(owner):remember(owner.host.budget);return query(owner)
         with patch.object(o._OwnedPort,'_ready',protocol),patch.object(o.m._Owner,'query',identity):result,_,_=self.make()
         self.assertEqual(len(set(seen)),1);self.assertEqual(result['phase'],'SIMULATED_OWNED_CAPTURE_COMPLETE')

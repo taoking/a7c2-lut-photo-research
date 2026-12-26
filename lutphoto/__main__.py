@@ -15,6 +15,10 @@ def parser():
     commands = root.add_subparsers(dest='action', required=True)
     inspect = commands.add_parser('inspect', help='检查 3D CUBE 格式，不推断色彩空间')
     inspect.add_argument('lut', type=Path)
+    a7look = commands.add_parser('inspect-a7look', help='离线检查 A7Look 格式与本地单表能力差异，不导入')
+    a7look.add_argument('look', type=Path)
+    a7look.add_argument('--require-table-only', action='store_true',
+                        help='存在额外原生阶段、图标或未知字段时返回退出码 2；不提取色表')
     apply = commands.add_parser('apply', help='将编码 sRGB LUT 应用于照片并另存')
     apply.add_argument('--lut', type=Path, required=True)
     apply.add_argument('--input', type=Path, required=True)
@@ -42,6 +46,9 @@ def main(argv=None):
                       'sha256': cube.sha256, 'color_space': 'not-declared-by-cube-format',
                       'sony_documented_grid_size': cube.size in (17, 33),
                       'camera_compatibility_verified': False}
+        elif args.action == 'inspect-a7look':
+            from .a7look import inspect_file
+            result = inspect_file(args.look)
         elif args.action == 'apply':
             from .images import apply_photo
             result = apply_photo(load_cube(args.lut), args.input, args.output,
@@ -54,6 +61,8 @@ def main(argv=None):
             result = survey_program(args.input, args.kind)
             write_bytes_new(args.output, (json.dumps(result, ensure_ascii=False, indent=2) + '\n').encode())
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        if args.action == 'inspect-a7look' and args.require_table_only and not result['table_only_representation']:
+            return 2
         return 0
     except (ValueError, OSError) as exc:
         print(f'STOPPED: {exc}', file=sys.stderr)

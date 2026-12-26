@@ -21,6 +21,9 @@ MAX_SNAPSHOT = 32 * 1024 * 1024
 MAX_PROPERTIES = 65536
 MAX_CANDIDATES = 64
 MAX_SCAN_WORK = 64 * 1024 * 1024
+MAX_SCOPE_COPY = 16 * 1024 * 1024
+ARRAY_COUNT_KEY = 0x003e000c
+RESET_PROFILE = 'single-element-array-default/1'
 FILES = {'ram_before': 'ram-before.bin', 'saved_before': 'saved-before.bin',
          'ram_after': 'ram-after.bin', 'saved_after': 'saved-after.bin'}
 
@@ -57,6 +60,17 @@ def image_header(raw, offset):
 
 
 def parse_image(raw, offset=0):
+    return _parse_image(raw, offset, array_resets=True)
+
+
+def _parse_image(raw, offset=0, *, property_only=None, readonly_scope=False, array_resets=False):
+    # The historical capture/identity projections deliberately keep their
+    # original inferred reset lengths, so saved capture /2 evidence reproduces.
+    # General decoding uses the firmware's one-element array reset default.
+    if type(array_resets) is not bool or array_resets and (readonly_scope or property_only is not None):
+        raise ValueError('Array reset decoding requires a full disjoint parse')
+    if type(readonly_scope) is not bool or readonly_scope and property_only is not None:
+        raise ValueError('One explicit read projection required')
     if not isinstance(raw, bytes) or len(raw) > MAX_SNAPSHOT:
         raise ValueError('Expected bounded immutable snapshot bytes')
     h, total = image_header(raw, offset)
@@ -65,7 +79,7 @@ def parse_image(raw, offset=0):
         raise ValueError('BK4 additive checksum differs')
     subsystems, properties, data_at = h[4:7]
     table = HEADER.size + subsystems * ENTRY.size
-    used, descriptors, spans = set(), [], []
+    used, descriptors, spans, pending = set(), [], [], []
     for group in range(subsystems):
         count, first = ENTRY.unpack_from(view, HEADER.size + group * ENTRY.size)
         if first + count > properties:
@@ -78,7 +92,8 @@ def parse_image(raw, offset=0):
             attr, pointer = ENTRY.unpack_from(view, table + index * ENTRY.size)
             if pointer == 0xffffffff:
                 continue
-            size, start = pointer >> 24, pointer & 0xffffff
+            encoded = size = pointer >> 24
+            start = pointer & 0xffffff
             if start < data_at or start >= total:
                 raise ValueError('Property points outside data region')
             payload, maximum = start, size
@@ -91,24 +106,60 @@ def parse_image(raw, offset=0):
                 else:
                     size = maximum = struct.unpack_from('<H', view, start)[0]
                 payload += prefix
-            end = payload + maximum + (size if attr & 0x74 else 0)
-            if size > maximum or end > total:
+            if size > maximum or payload + maximum > total:
                 raise ValueError('Property or reset data exceeds image')
-            descriptors.append(((group << 16) | local, attr, payload, size, maximum))
-            spans.append((start, end))
-    # Check ownership before copying data: aliases must not amplify allocations.
-    spans.sort()
-    if any(a[1] > b[0] for a, b in zip(spans, spans[1:])):
-        raise ValueError('Overlapping property storage is unsupported')
+            pending.append(((group << 16) | local, attr, start, payload, size, maximum, encoded))
+    count = None
+    if array_resets and any(attr & 0x80 and attr & 0x74 for _, attr, *_ in pending):
+        row = next((row for row in pending if row[0] == ARRAY_COUNT_KEY), None)
+        # This supported format stores count-minus-one as an immutable byte.
+        # Do not guess a count from array length or a neighbouring property.
+        if row is None or (row[1], row[4], row[5], row[6]) != (1, 1, 1, 1):
+            raise ValueError('Missing or unsupported array count property')
+        count = view[row[3]] + 1
+    for key, attr, start, payload, size, maximum, encoded in pending:
+        reset_size = size if attr & 0x74 else 0
+        if array_resets and attr & 0x80 and attr & 0x74:
+            # backup.ko reset helper: require fixed length for >1 element,
+            # divide total size by count, copy the SAME default to each item.
+            if size < count or size % count or count > 1 and encoded == 0:
+                raise ValueError('Unsupported array element/reset layout')
+            reset_size = size // count
+        end = payload + maximum + reset_size
+        if end > total:
+            raise ValueError('Property or reset data exceeds image')
+        descriptors.append((key, attr, payload, size, maximum, reset_size))
+        spans.append((start, end))
+    if property_only is None and not readonly_scope:
+        # General settings decoding requires disjoint storage before copying.
+        spans.sort()
+        if any(a[1] > b[0] for a, b in zip(spans, spans[1:])):
+            raise ValueError('Overlapping property storage is unsupported')
+    elif property_only is not None:
+        # Read-only identity extraction establishes no storage ownership and
+        # materializes one property only; overlap cannot amplify allocations.
+        descriptors = [item for item in descriptors if item[0] == property_only]
+    else:
+        # The same positional scope as capturehost._scope. Shared immutable
+        # reads are allowed, but neither storage ownership nor chip roles are
+        # established. Filter and bound copies BEFORE allocating any values.
+        descriptors = [item for item in descriptors
+                       if item[0] >> 16 == 0x02cf or item[0] in c.devicesettings.PROTECTED]
+        if sum(size + reset for _, _, _, size, _, reset in descriptors) > MAX_SCOPE_COPY:
+            raise ValueError('Read-only scope copy budget exceeded')
     records = {}
-    for key, attr, at, size, maximum in descriptors:
-        reset = bytes(view[at + maximum:at + maximum + size]) if attr & 0x74 else None
+    for key, attr, at, size, maximum, reset_size in descriptors:
+        reset = bytes(view[at + maximum:at + maximum + reset_size]) if attr & 0x74 else None
         records[key] = Property(attr, bytes(view[at:at + size]), reset, maximum)
     return Image(offset, total, hashlib.sha256(view).hexdigest(), MappingProxyType(records), properties,
                  properties - len(used))
 
 
 def parse_snapshot(raw):
+    return _parse_snapshot(raw, parse_image)
+
+
+def _parse_snapshot(raw, parse_one):
     if not isinstance(raw, bytes) or not 2 * HEADER.size <= len(raw) <= MAX_SNAPSHOT:
         raise ValueError('Expected bounded dual-image snapshot')
     images, cursor, candidates, work = [], 0, 0, 0
@@ -127,7 +178,7 @@ def parse_snapshot(raw):
         if work > MAX_SCAN_WORK:
             raise ValueError('BK4 scan work limit exceeded')
         try:
-            image = parse_image(raw, marker - 12)
+            image = parse_one(raw, marker - 12)
         except ValueError:
             continue
         if any(image.offset < old.offset + old.size and old.offset < image.offset + image.size for old in images):
@@ -138,6 +189,29 @@ def parse_snapshot(raw):
     if len(images) != 2:
         raise ValueError('Exactly two unambiguous valid BK4 images required')
     return tuple(images)
+
+
+def _snapshot_property(raw, key):
+    """Read one first-image property, without endorsing shared write ranges.
+
+    Require two unambiguous checksum-valid images and all existing table,
+    pointer, size, reset-extent and scan-work bounds. Other properties are
+    examined structurally but never copied. General settings APIs stay strict.
+    """
+    if type(key) is not int or not 0 <= key <= 0xfffffffe:
+        raise ValueError('Exact bounded property ID required')
+    images = _parse_snapshot(raw, lambda data, offset: _parse_image(data, offset, property_only=key))
+    return images[0].records.get(key)
+
+
+def _snapshot_scope(raw):
+    """Bounded positional read projection; not a full parse or write plan.
+
+    All table/pointer extents are checked, even outside the selected scope.
+    Each image copies at most MAX_SCOPE_COPY bytes, including reset values.
+    General parse/compare/project entry points retain their strict contract.
+    """
+    return _parse_snapshot(raw, lambda data, offset: _parse_image(data, offset, readonly_scope=True))
 
 
 def boundary():
@@ -158,6 +232,7 @@ def image_summary(image):
 def inspect(raw):
     images = parse_snapshot(raw)
     return {**boundary(), 'kind': 'snapshot-format', 'input_sha256': hashlib.sha256(raw).hexdigest(),
+            'reset_decoding_profile': RESET_PROFILE,
             'raw_backup_parsed': True, 'images': [image_summary(i) for i in images],
             'unparsed_wrapper_bytes': len(raw) - sum(i.size for i in images)}
 
@@ -202,6 +277,7 @@ def compare(directory):
                 if (p.attr, p.max_size, len(p.data), p.reset_data) != (q.attr, q.max_size, len(q.data), q.reset_data):
                     raise ValueError('Scoped reset data or allocation layout changed')
     return {**boundary(), 'kind': 'four-snapshot-comparison', 'raw_backup_parsed': True,
+            'reset_decoding_profile': RESET_PROFILE,
             'roles_are_caller_assertions': True, 'scope_projection_only': True,
             'scoped_reset_and_layout_preserved': True, 'snapshots': summaries,
             'settings_contract': result}

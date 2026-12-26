@@ -307,7 +307,7 @@ class ProbeTests(unittest.TestCase):
             self.assertEqual(result['phase'],'NEEDS_REVIEW');self.assertTrue(result['facts']['protocol_outcome_unknown'])
             self.assertFalse(result['facts']['service_stop_confirmed'])
             self.assertEqual(world.system.service_device.counts['control'],count)
-            self.assertIsNone(result['errors'][0]['start_boundary'])
+            self.assertEqual(result['errors'][0]['start_boundary'],'CONTROL' if count==1 else None)
 
     def test_pipe_pending_auth_rejects_all_invalid_rounds_and_final_status(self):
         from research.tests.test_captureauth import response
@@ -374,7 +374,7 @@ class ProbeTests(unittest.TestCase):
     def test_maintained_power_is_explicit_unmeasured_and_has_no_fake_percentage(self):
         world=self.world();args=self.args(battery_percent=None,maintained_power=True)
         result=self.call(world,args)
-        self.assertEqual(result['schema'],'a7c2-service-probe-result/2')
+        self.assertEqual(result['schema'],'a7c2-service-probe-result/7')
         self.assertEqual(result['declared']['power'],{'mode':'maintained-high-battery-usb','battery_percent':None,'automatically_measured':False})
         self.assertEqual(result['phase'],'PROBE_COMPLETE')
         events=[json.loads(v.read_text()) for v in (args['directory']/'events').glob('*.json')]
@@ -388,7 +388,7 @@ class ProbeTests(unittest.TestCase):
         argv.append('--maintained-power');world=self.world()
         with self.bound(world),patch('builtins.input',side_effect=AssertionError('No user prompt')),contextlib.redirect_stdout(io.StringIO()) as out:
             code=p.main(argv)
-        self.assertEqual(code,0);self.assertEqual(json.loads(out.getvalue())['schema'],'a7c2-service-probe-cli-result/2')
+        self.assertEqual(code,0);self.assertEqual(json.loads(out.getvalue())['schema'],'a7c2-service-probe-cli-result/7')
         with contextlib.redirect_stdout(io.StringIO()):code=p.main(argv+['--battery-percent','75'])
         self.assertEqual(code,2)
 

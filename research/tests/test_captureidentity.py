@@ -57,7 +57,7 @@ class IdentityTests(unittest.TestCase):
 
     def test_wrong_model_rejected_before_snapshot_parsing(self):
         for model in (None, True, b'ILCE-7CM2', 'ILCE-7CR', 'ILCE-7CM2 ', 'ILCE-7CM2\0'):
-            with patch.object(bk4, 'parse_snapshot', side_effect=AssertionError('No parsing')):
+            with patch.object(bk4, '_snapshot_property', side_effect=AssertionError('No parsing')):
                 with self.assertRaises(ValueError): identity.from_snapshot(b'', model=model)
 
     def test_missing_or_wrong_length_serial_rejected(self):

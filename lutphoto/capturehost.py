@@ -80,8 +80,13 @@ def _identity(value):
 
 def _scope(raw):
     """Compare positional scoped observations; never assign AP/CP roles."""
+    return _scope_images(bk4.parse_snapshot(raw))
+
+
+def _scope_images(images):
+    """Hash the fixed read scope; caller supplies independently checked images."""
     result = []
-    for image in bk4.parse_snapshot(raw):
+    for image in images:
         digest = hashlib.sha256()
         for key, value in sorted(image.records.items()):
             if key >> 16 != 0x02cf and key not in c.devicesettings.PROTECTED:

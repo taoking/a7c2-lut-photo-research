@@ -15,5 +15,39 @@ jobs:
       - run: python -B -m macfl23 check
       - run: python -B -m unittest discover -s tests -v
       - run: python -B -m unittest discover -s .upstream/a7c2_fl23_preview/tests -v
-      - run: python -m pip install -r requirements-lut.txt -r requirements-firmware.txt
+      - run: python -m pip install -r requirements-dcp.txt -r requirements-firmware.txt
       - run: python -B -m unittest discover -s research/tests -v
+  arm-linux-observer:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt -r requirements-custom-host.txt
+      - run: python -B -m macfl23 setup
+      - run: python -B -m unittest research.tests.test_arm_lab -v
+      - run: python -B -m research.arm_lab --backend linux --output arm-lab-linux.json
+      - name: Fetch and verify pinned program sources
+        run: |
+          curl --fail --location --max-time 60 --output a7c2-tools-2.1.zip https://github.com/QAQLeonard/a7c2-tools/releases/download/v2.1/a7c2-tools-2.1.zip
+          python -B -c "from lutphoto.workercontracts import load_sources; load_sources('a7c2-tools-2.1.zip')"
+      - run: python -B -m unittest research.tests.test_program_lab -v
+        env:
+          A7C2_PROGRAM_LAB_ARCHIVE: a7c2-tools-2.1.zip
+      - run: python -B -m research.arm_lab --suite program --backend linux --archive a7c2-tools-2.1.zip --output arm-lab-program-linux.json
+      - run: python -B -m unittest research.tests.test_names_lab -v
+        env:
+          A7C2_PROGRAM_LAB_ARCHIVE: a7c2-tools-2.1.zip
+      - run: python -B -m research.arm_lab --suite names --backend linux --archive a7c2-tools-2.1.zip --output arm-lab-names-linux.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arm-linux-observer-report
+          path: |
+            arm-lab-linux.json
+            arm-lab-program-linux.json
+            arm-lab-names-linux.json
+          if-no-files-found: error

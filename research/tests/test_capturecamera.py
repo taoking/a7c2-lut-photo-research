@@ -142,7 +142,10 @@ class CameraTests(unittest.TestCase):
             elif kind=='case-alias':args['receipt']=self.root/kind.upper()
             elif kind=='inside':args['receipt']=args['directory']/'receipt.json'
             elif kind=='shared':
-                parent=self.root/'shared-parent';parent.mkdir(mode=0o755);args['receipt']=parent/'new.json'
+                parent = self.root / 'shared-parent'
+                parent.mkdir()
+                parent.chmod(0o755)  # Exercise the shared-parent guard even under umask 077.
+                args['receipt'] = parent / 'new.json'
             else:
                 target=self.root/'owner-file';target.write_bytes(b'owner');args['receipt'].symlink_to(target)
             code,_=self.run_cli(world,args);self.assertEqual(code,1,kind);self.assertFalse(world.trace,kind)

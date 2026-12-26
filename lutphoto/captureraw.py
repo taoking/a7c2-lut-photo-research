@@ -138,14 +138,22 @@ class _Port:
             raise
 
     def exchange(self, name, sink):
+        self.exchange_step='PRECHECK';self.io_observation=None
         if not self.authenticated or self.stopped: raise RuntimeError('No authenticated material capability')
         try:
             self._ready()
+            self.exchange_step='REQUEST'
             packet=self.channel.begin(name,sink)
+            self.exchange_step='WRITE'
             self._io('write',packet)
             while self.channel.active:
+                self.exchange_step='NEXT_READ';self.io_observation=None
                 want=self.channel.next_read()
-                self.channel.feed(self._io('read',maximum=want.maximum,timeout=want.timeout_ms))
+                self.exchange_step='READ'
+                raw=self._io('read',maximum=want.maximum,timeout=want.timeout_ms)
+                self.exchange_step='FEED'
+                self.channel.feed(raw)
+            self.exchange_step='COMPLETE'
             return self.channel.result
         except BaseException:
             if self.channel.active: self.channel.abort()

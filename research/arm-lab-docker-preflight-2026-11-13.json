@@ -1,0 +1,24 @@
+{
+  "schema": "a7c2-observer-lab-preflight/1",
+  "backend": "docker",
+  "status": "blocked",
+  "checks": [
+    {
+      "check": "docker_engine",
+      "status": "blocked",
+      "reason": "docker_access_denied"
+    },
+    {
+      "check": "compiler",
+      "status": "blocked",
+      "reason": "audited_zig_0_13_0_unavailable"
+    }
+  ],
+  "native_C_body_executed": false,
+  "aarch64_linux_test_executed": false,
+  "production_camera_ELF_executed": false,
+  "real_camera_io": false,
+  "qemu_executed": false,
+  "device_write_authorized": false,
+  "J5_accepted": false
+}

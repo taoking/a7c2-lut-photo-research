@@ -16,17 +16,18 @@ MSC_SOURCE = 'sony-get-camera-info'
 
 
 def from_snapshot(raw, *, model):
-    """Decode a complete dual-image snapshot; never search other images for ID.
+    """Validate dual-image bounds/checksums and read the first image's ID only.
 
     The caller must establish the model from its owned device observation.
     This pure decoder cannot establish where the supplied bytes came from.
+    Shared read ranges do not establish ownership for settings writes; full
+    settings decoding retains its separate disjoint-storage requirements.
     """
     if type(model) is not str or model != MODEL:
         raise ValueError('Supported observed model required')
     if type(raw) is not bytes:
         raise ValueError('Immutable complete snapshot required')
-    images = bk4.parse_snapshot(raw)
-    serial = images[0].records.get(SERIAL_PROPERTY)
+    serial = bk4._snapshot_property(raw, SERIAL_PROPERTY)
     if serial is None or len(serial.data) != 4:
         raise ValueError('First snapshot image lacks the four-byte identity property')
     # Legacy getCameraInfo hashes lowercase hex text, including leading zeros.

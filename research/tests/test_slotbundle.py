@@ -181,6 +181,46 @@ raise SystemExit(code)
         report = b.c.decode_json((self.directory / 'evidence/review.private.json').read_bytes())
         self.assertFalse(report['complete_settings_transition_verified']); self.assertFalse(report['settings']['full_BK4_target_generated'])
 
+    def test_full_size_six_scope_bundle_reopens_and_rejects_rehashed_inverse_change(self):
+        # J4's four-state contract omits reset/allocation; bundles store six
+        # richer scopes. Exercise the real Store/Reader with 6553 own AP rows.
+        v = self.f.b
+        for key in range(0x02cf0000, 0x02cf0000 + 6553):
+            if key not in v.ap:
+                v.ap[key] = t.s.bk4.Property(64, b'A' * 25, b'R' * 25, 25)
+        v.write(v.ram_path); v.write(v.saved_path)
+        result = self.create()
+        relative = 'evidence/settings-scoped.private.json'
+        raw = (self.directory / relative).read_bytes()
+        self.assertGreater(len(raw), b.c.MAX_JSON)
+        self.assertLessEqual(len(raw), b.LIMITS[relative])
+        self.assertEqual(result, self.inspect())
+        # This payload is compared to regenerated canonical bytes, not parsed
+        # through the separate 4 MiB settings-contract JSON decoder.
+        value = json.loads(raw)
+        value['snapshots']['saved']['inverse']['AP'][str(0x02cf0000)]['reset'] = '00' * 25
+        self.rehash(relative, encoded(value))
+        with self.assertRaisesRegex(ValueError, 'regenerated'): self.inspect()
+
+    def test_settings_bundle_limit_rejects_creation_before_store_and_oversized_manifest(self):
+        relative = 'evidence/settings-scoped.private.json'
+        with patch.dict(b.LIMITS, {relative: 1}), self.assertRaisesRegex(ValueError, 'size'):
+            self.create()
+        self.assertFalse(self.directory.exists())
+        self.create(); manifest = self.manifest()
+        manifest['files'][relative]['bytes'] = b.LIMITS[relative] + 1
+        (self.directory / b.MANIFEST).write_bytes(encoded(manifest))
+        with self.assertRaisesRegex(ValueError, 'Bounded'): self.inspect()
+
+    def test_larger_bundle_budget_does_not_expand_generic_json_or_other_payload_limits(self):
+        self.assertEqual(b.c.MAX_JSON, 4 * b.MIB)
+        self.assertEqual(b.LIMITS['evidence/settings-scoped.private.json'], 8 * b.MIB)
+        for relative in ('evidence/forward.private.json', 'evidence/reverse.private.json',
+                         'evidence/resource-inverse.private.json'):
+            self.assertEqual(b.LIMITS[relative], b.c.MAX_JSON)
+        with self.assertRaisesRegex(ValueError, 'bounded JSON'):
+            b.c.decode_json(b' ' * (b.c.MAX_JSON + 1))
+
     def test_fl23_standalone_and_legacy_bundles_retain_their_exact_source_routes(self):
         pairs = (('fl23', self.f.own.ap['fl23'], self.f.own.cp['fl23']),
                  ('stock-lut', self.f.own.target('stock', 32), self.f.own.runtime_cp),
@@ -261,7 +301,9 @@ raise SystemExit(code)
         with patch.object(t, '_generate', changed), self.assertRaisesRegex(ValueError, 'INPUT_CHANGED'): self.inspect()
 
     def test_cli_rejects_bad_output_parent_or_existing_directory_before_input_reads(self):
-        shared = self.root / 'shared'; shared.mkdir(mode=0o755)
+        shared = self.root / 'shared'
+        shared.mkdir()
+        shared.chmod(0o755)  # Exercise the shared-parent guard even under umask 077.
         linked = self.root / 'linked'; linked.symlink_to(self.root, target_is_directory=True)
         self.directory.mkdir(mode=0o700)
         for directory in (shared / 'new', linked / 'new', self.directory, Path(__file__).resolve().parents[1] / 'own-bundle'):

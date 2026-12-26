@@ -1,0 +1,45 @@
+{
+  "schema": "a7c2-runtime-binding-source-audit/1",
+  "repository": "https://github.com/QAQLeonard/a7c2-fl23-research",
+  "tag": "v3.0.3",
+  "commit": "782785641ca9f8b984940c7274b48706219e0da4",
+  "purpose": "offline runtime report and array contracts only; no device integration",
+  "camera_integration_enabled": false,
+  "files": {
+    "LICENSE": {
+      "bytes": 1234,
+      "sha256": "c592870a8504689cbe03449c2ae582ba6517716c9e0cd2f880cea50c187d16e9",
+      "git_blob_sha1": "2b7e2d9e9a4220a6839d81737d4b4bb00689120a"
+    },
+    "src/fl23/LICENSE": {
+      "bytes": 1234,
+      "sha256": "c592870a8504689cbe03449c2ae582ba6517716c9e0cd2f880cea50c187d16e9",
+      "git_blob_sha1": "2b7e2d9e9a4220a6839d81737d4b4bb00689120a"
+    },
+    "src/fl23/NOTICE.md": {
+      "bytes": 1249,
+      "sha256": "f64513f9d5949ed4aef9364475684f7745314250a97c3051c3b26bfa801dc103",
+      "git_blob_sha1": "04c61de82f17dfceaa6535ac8f16f3969b6dc588"
+    },
+    "src/looks/LICENSE": {
+      "bytes": 1234,
+      "sha256": "c592870a8504689cbe03449c2ae582ba6517716c9e0cd2f880cea50c187d16e9",
+      "git_blob_sha1": "2b7e2d9e9a4220a6839d81737d4b4bb00689120a"
+    },
+    "src/looks/looktool/runtimebindings.py": {
+      "bytes": 7532,
+      "sha256": "f437b585d06d4b1bd05d412e83e0e61f82de6da9224a3f52ec90de2eb4cb9378",
+      "git_blob_sha1": "a1b8c32588fea6efe450624cc5fd492cc62cb75a"
+    },
+    "src/looks/native/look_bindings.c": {
+      "bytes": 3633,
+      "sha256": "19f6a947debede5853f8617a93dce6d906907830e54bb9eb31e884bc0e992aa9",
+      "git_blob_sha1": "2e549f474373d2839995b25f1a088010ff612148"
+    },
+    "src/fl23/native/probe.c": {
+      "bytes": 4915,
+      "sha256": "ce7ec941bdd622b706873f08f499968af65750fe82354967167059df1c5d3232",
+      "git_blob_sha1": "ad01874150a41d425bff16a9d69727d510027ec9"
+    }
+  }
+}

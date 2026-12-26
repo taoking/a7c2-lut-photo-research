@@ -1,0 +1,10 @@
+{
+  "schema": "a7c2-observer-lab-check/1",
+  "backend": "docker",
+  "status": "blocked",
+  "reason": "audited_zig_0_13_0_unavailable",
+  "aarch64_linux_test_executed": false,
+  "real_camera_io": false,
+  "device_write_authorized": false,
+  "J5_accepted": false
+}

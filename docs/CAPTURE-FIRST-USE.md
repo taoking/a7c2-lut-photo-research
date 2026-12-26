@@ -1,8 +1,10 @@
 # 原厂 2.01：首次内部材料采集
 
-第五十七轮提供独立公开入口 `lutphoto.capturecamera`，复用[既有内部装配、检查点与回执](CAPTURE-EVIDENCE.md)。**代码与离线验收已具备，本项目尚无完整真机首采正例。** 第六十四轮完成[真实电脑环境/SDK导入与库加载](D4-HOST-READINESS.md)；[第六十七轮](../research/LUT链路调查记录-第六十七轮.md)身份查询USBError/41事件/0材料独立保留；[第六十九轮](../research/LUT链路调查记录-第六十九轮.md)新尝试停在INVENTORY意图无ACK、ValueError/6事件/0材料，身份/认证未开始。当前NEEDS_REVIEW_UNKNOWN，暂停设备命令，不能重新执行下面的示例来试错。
+**当前状态（2026-10-28）：J2单份RAM快照、身份、退出及独立交付已通过，J3完整74材料尚未取得。** 本页描述的旧完整入口仍使用MSC身份查询和旧接口/响应契约，暂不执行；需要按[J3接入审阅](J3-COLLECTION-REVIEW.md)完成整套接入后再安排新一次采集。最新设备事实以[交接](../research/HANDOFF.md)为准，下列轮次失败是保留的历史，不代表最新J2结果。
 
-本人已确认升级至索尼官方原厂Ver.2.01；此前日常卡副本仍不是内部AP/CP/BK4或降级证据。当前只分析已有记录/源码及自制故障，不再认证、清端点、复位或重采。下面设备命令是通用入口说明，不是本次未知现场的续跑指令。旧 `prepare`/`diagnose` 不作为取材料入口。
+第五十七轮提供独立公开入口 `lutphoto.capturecamera`，复用[既有内部装配、检查点与回执](CAPTURE-EVIDENCE.md)。**代码与离线验收已具备，本项目尚无完整真机首采正例。** 第六十四轮完成[真实电脑环境/SDK导入与库加载](D4-HOST-READINESS.md)；[第六十七轮](../research/LUT链路调查记录-第六十七轮.md)身份查询USBError/41事件/0材料独立保留；[第六十九轮](../research/LUT链路调查记录-第六十九轮.md)新尝试停在INVENTORY意图无ACK、ValueError/6事件/0材料，身份/认证未开始。那些完整入口尝试的NEEDS_REVIEW_UNKNOWN保留，不能重新执行下面的示例来试错。
+
+本人已确认升级至索尼官方原厂Ver.2.01；此前日常卡副本仍不是内部AP/CP/BK4或降级证据。J2单次授权已执行完，目前只做J3离线工作。下面设备命令是旧完整入口说明，不是当前可执行候选或续跑指令。旧 `prepare`/`diagnose` 不作为取材料入口。
 
 第78轮有限probe已支持免电量输入的持续供电声明和限定START兼容，见[新入口说明](CAPTURE-SERVICE-PROBE.md)。本页仍描述旧完整采集契约，暂不运行；后续服务优先接入时须一并支持本人供电约定，不为运行本页旧命令再次询问或虚构电量。
 
@@ -62,4 +64,4 @@ sudo .venv/bin/python -S -B -m lutphoto.captureevidence inspect \
 
 SDK管理可能阻塞，Ctrl-C/SIGTERM仅合作式请求取消；未返回时继续保留所有者、作业、回执和锁，不并行启动其他工具、强杀、复位或自动重试。返回后停止新增协议，单次尝试本地释放；不凭PID或dispose补成功。`needs_review`、通信中断或任何未知均保留目录/连接现场，后续结合已确认动作人工判断，不据本页授权拔线、取电池或恢复。完整边界见[信号说明](CAPTURE-SIGNALS-OFFLINE.md)及[首次采集审阅](CAPTURE-READINESS-REVIEW.md)。
 
-`capturecandidate review`继续只是源码审阅，候选模块旧capture拒绝不变，不能改review JSON当执行许可。第七十一轮[实测](CAPTURE-TRIAL-REVIEW.md#第七十一轮新单次准备)仍为KEY_VALIDATE/BUS、6事件/0材料。第七十二轮按[固定来源纠正总线有效域](CAPTURE-BUS-COMPATIBILITY.md)，回执/3不变、旧UNKNOWN不回填；1080项回归及16项[单次准备](CAPTURE-TRIAL-REVIEW.md#第七十二轮修正后准备)只是该轮离线结果。第73轮后该准备已暂停，第74/75轮代码变化又使其源码冻结不再匹配；不能改旧摘要后运行。第76轮有限服务入口已完成离线验收，下一步仅重新准备该入口并核对现场条件，不使用本页完整命令代替小范围验证。本人此前选择保持现状、稍后采集；第六十七/六十九/七十一轮命令均禁止再运行，也不运行本页通用示例试错。后续动作见[交接](../research/HANDOFF.md)，固定署名见[致谢](../ACKNOWLEDGEMENTS.md)。
+`capturecandidate review`继续只是源码审阅，候选模块旧capture拒绝不变，不能改review JSON当执行许可。第七十一轮[实测](CAPTURE-TRIAL-REVIEW.md#第七十一轮新单次准备)仍为KEY_VALIDATE/BUS、6事件/0材料。第七十二轮按[固定来源纠正总线有效域](CAPTURE-BUS-COMPATIBILITY.md)，回执/3不变、旧UNKNOWN不回填；1080项回归及16项[单次准备](CAPTURE-TRIAL-REVIEW.md#第七十二轮修正后准备)只是该轮离线结果。第73轮后该准备已暂停，第74/75轮代码变化又使其源码冻结不再匹配；不能改旧摘要后运行。第76轮有限服务入口当时完成离线验收，此后按J0–J2逐步实测；最新J2通过不追认这些旧失败。第六十七/六十九/七十一轮命令均禁止再运行，也不运行本页通用示例试错。后续动作见[交接](../research/HANDOFF.md)，固定署名见[致谢](../ACKNOWLEDGEMENTS.md)。

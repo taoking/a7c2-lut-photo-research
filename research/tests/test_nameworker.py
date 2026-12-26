@@ -242,7 +242,9 @@ class NameWorkerTests(unittest.TestCase):
 
     def test_output_private_new_outside_bundle_and_stdout_failures(self):
         self.create(); existing = self.root / 'existing'; existing.write_bytes(b'KEEP')
-        shared = self.root / 'shared'; shared.mkdir(mode=0o755)
+        shared = self.root / 'shared'
+        shared.mkdir()
+        shared.chmod(0o755)  # Exercise the shared-parent guard even under umask 077.
         for path in (existing, shared / 'new', self.directory / 'evidence/new.json', q.w.ROOT / 'NO-NAME-REPORT'):
             self.assertEqual(self.cli(self.args(path))[0], 1)
         self.assertEqual(existing.read_bytes(), b'KEEP')

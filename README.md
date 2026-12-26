@@ -4,15 +4,29 @@
 
 仓库继承 [MDHan/a7c2-fl23-macos](https://github.com/MDHan/a7c2-fl23-macos) 的 macOS FL2/FL3 适配代码与历史；下方保留其安装说明和验证来源，不能将这些证据视为新 LUT 功能的实机验证。
 
-本项目直接基于 **[QAQLeonard/a7c2-fl23-research](https://github.com/QAQLeonard/a7c2-fl23-research)**（QAQLeonard／小红书「QAQLeonard（读研版）」）进行 Mac 适配。感谢原作者开放 A7C II 的补丁研究、机内工具和验证记录。
+本项目直接基于 **[QAQLeonard/a7c2-tools](https://github.com/QAQLeonard/a7c2-tools)**（原名`a7c2-fl23-research`；QAQLeonard／小红书「QAQLeonard（读研版）」）进行 Mac 适配。感谢原作者开放 A7C II 的补丁研究、机内工具和验证记录。
+
+**2026-11-13上游接续：** [最新分析报告](docs/UPSTREAM-ANALYSIS-2026-11-13.md)核对正式v3.0.3与dev 3.10、完整原生拟合、静态外观及相关项目。本地新增`python -m lutphoto inspect-a7look`，识别新版多阶段／图标能力缺口；修正模块清理为先核对全部临时文件、主报告最后删除，并同步预算。固定来源和Astia25%目标保持，J5仍未通过，尚无完整安装／恢复入口。
+
+**本地更新模拟：** `python -B -m research.simulate_job`可在电脑端运行17个自制场景，覆盖安装、两类已知逆向、新连接及触发故障，复用真实内部调度和协议。最大安装／恢复请求数1576／1432与专用预算一致，默认512限制保持。另见[QEMU与其他模拟方案报告](docs/UPDATE-SIMULATION-2026-11-13.md)。未执行相机ARM代码或QEMU，仍无设备CLI，J5尚未验收。
+
+**原生模块测试：** `python -B -m research.arm_lab --backend host`实际执行固定probe／观察器C主体与自制POSIX文件适配层，17个场景已在Mac ARM64通过。[Linux测试入口及说明](docs/ARM-LINUX-LAB-2026-11-13.md)另提供`linux`／`docker`后端、`--check`环境预检与ARM64 CI；已修复Zig优化编译禁用断言导致的测试程序错误，静态ARM64 Linux编译及21项回归通过；用户本机Docker的17个Linux/aarch64场景也已通过，本地报告与当前源码摘要、Mac场景结果逐项一致。未执行原始相机ELF，不算J5验收。
+
+**程序worker测试：** 新增`research.arm_lab --suite program`，23个自制文件场景在Mac通过，覆盖安装/恢复、部分写入、回滚失败及报告丢失。用户本机Docker ARM64 Linux结果已于11月14日核验，23场景与Mac一致；[运行与边界](docs/PROGRAM-LINUX-LAB-2026-11-13.md)。
+
+**名称worker测试：** 新增`research.arm_lab --suite names`，68份自制资源的22场景已在Mac及Docker ARM64 Linux通过，覆盖硬链接、替换、恢复及故障残留；[结果与边界](docs/NAMES-LINUX-LAB-2026-11-14.md)。
 
 ## 按用途选择入口
 
+- **J5 离线核验（2026-12-26）** [本机加密恢复归档](docs/J5-SELECTED-SLOT.md#本地加密归档与重读)和[三组首拍批量检查](docs/ASTIA25-FIRST-PHOTO.md#三组首拍的批量检查)可单独运行。模拟核验记录已绑定前次作业回执。实际独立副本、机身安装、实拍和恢复仍待验证。
+
 - **只有CUBE/参考图、还没内部备份：** 用[纯机外preview](docs/COMPUTER-ONLY-PREVIEW.md)拟合/看图/看超限原因，无需归档或机身材料；真实机内色彩尚未验证。
 - **现在先运行完整离线演示：** [统一入口与结果说明](docs/OFFLINE-WORKFLOW.md)，串通CUBE拟合、参考图/误差、私人包与程序/名称/设置逆向检查；默认材料全自制，无需相机。
-- **跟进开发：** [后续交付计划](docs/DELIVERY-PLAN.md)与[当前交接](research/HANDOFF.md)列下一动作。D1–D3离线冻结，D4仍0材料。[第79轮](research/LUT链路调查记录-第七十九轮.md)完成新版单次实测：START暂定PIPE后，在普通认证NORMAL_VERIFY遇到USBError(-1/5)停止，0快照。本人确认普通断开后画面/菜单正常；下一步离线核对认证传输边界，暂不重采。第77/79轮已用脚本禁止重跑，不再询问电量。
-- **获取内部材料：** 另读[首次采集说明](docs/CAPTURE-FIRST-USE.md)，仅支持固定原厂2.01/完整程序身份；本人已确认官方2.01，最新失败保留UNKNOWN，不能重跑示例试错。
+- **跟进开发：** 按[总计划顶部的成果节点J0–J8](plan.md)推进，从接口信息、首份快照、完整采集与检验，到单槽导入、实拍与恢复验收。[后续交付计划](docs/DELIVERY-PLAN.md)列稳定范围，[当前交接](research/HANDOFF.md)记录最新设备事实和当前节点。[认证工作包](docs/AUTH-BOUNDARY-REVIEW.md)保留实测分析；已用设备脚本禁止重跑，不能把离线回归或界面正常视为完整采集成功。
+- **获取内部材料：** J2首份RAM快照、身份、退出及独立交付已通过一次实测；[J3完整采集](docs/J3-COLLECTION-REVIEW.md)现已取得74份，完整程序指纹、复读/首末、退出及独立交付通过一次实测；[J4真实材料检验](docs/J4-MATERIAL-REVIEW.md)也已通过，当前为J5单槽导入准备。仅支持固定原厂2.01/完整程序身份；旧[完整采集入口](docs/CAPTURE-FIRST-USE.md)暂不执行。最新状态见[交接](research/HANDOFF.md)，不能重跑已用入口或示例试错。
 - **安装旧FL2/FL3：** 使用[旧安装指南](docs/AI-INSTALL.md)及下方教程；它有独立的适用条件、操作范围和验证边界，新LUT尚未提供机内安装入口。
+
+[J5离线准备](docs/J5-OFFLINE-PREPARATION.md)已找到并校验上游富士/理光素材，修正真实规模设置投影容量，并完成官方模板全链检查和已有快照分类。最新[DCP参考接入](docs/DCP-REFERENCE-OFFLINE.md)已接通DCP外观参考→CUBE→原生表；Astia/GR正片完整强度拟合未达本次门槛，明确减弱的25%/10%技术候选通过暂定模型检查。用户已选Astia 25%、自定义槽1、显示名Astia25%；[真实目标/逆向包](docs/J5-SELECTED-SLOT.md)已生成并独立重验。11月6日另完成[私人模块构建与单次调用组件](docs/J5-WORKER-INVOCATION.md)；另完成[运行ST报告/数组契约与恢复边界](docs/J5-RUNTIME-BINDING.md)，明确同步模块不能充当只读预检查，本阶段暂不迁入dev预览修复。后续[写前运行观察组件](docs/J5-RUNTIME-OBSERVE.md)已完成离线构建与受限调用，新增[单槽设置与完整读回阶段](docs/J5-SETTINGS-IO.md)已通过离线装配检查；11月7日完成[启动状态核验、WBI子流程与操作预算清单](docs/J5-RELOAD-BUDGET.md)；内部整套调度、专用预算和退出已通过自制SDK检查，合成作业的独立关闭回执已通过跨进程读取，已审阅 Mac 采集和单槽流程的会话边界，测试目录的跨进程锁、信号恢复和回执交付已验证，实际单槽宿主仍待取证，旧离线顺序不可直接用于相机。当前无需连接相机，J5尚未通过。
 
 ## 原项目与贡献来源
 
@@ -38,9 +52,9 @@
 
 ## LUT 照片开发进度
 
-主线是上游v2.1的原生Creative Look拟合。N1[固定源码审计](docs/UPSTREAM-V2.1-AUDIT.md)完成；N2[拟合/预测](docs/NATIVE-FIT-OFFLINE.md)和[配对标定/冻结验收](docs/NATIVE-VALIDATION.md)离线工具已具备，真实ST与相机精度仍待N4。N3已有完整程序/描述符、设置/资源及来源检查；[公开首次内部采集入口](docs/CAPTURE-FIRST-USE.md)已接通固定读取、独占/信号收尾和独立回执，**只用自制SDK/材料完成离线验证，尚无本项目首次真机采集正例**。另有[单槽目标/逆向验证](docs/SINGLE-SLOT-TARGET.md)及[私人事务包/独立重验](docs/SINGLE-SLOT-BUNDLE.md)，连接N2表、设置投影和68名称资源，包内含完整私人输入/目标/逆向；新增[程序worker绑定/离线编译与报告检查](docs/PROGRAM-WORKER-OFFLINE.md)，固定C仅在临时目录编译并删除，未执行；第六十一轮另完成[名称worker绑定/编译/四模式报告检查](docs/NAME-WORKER-OFFLINE.md)，D1离线完成；第六十二轮完成[设置单元正反向方案/快照阶段核对](docs/SETTINGS-PLAN-OFFLINE.md)，D2离线完成；第六十三轮完成[统一离线入口/演练/整体审阅](docs/OFFLINE-WORKFLOW.md)，D3离线完成，冻结D1–D3版本；第六十四轮[D4电脑端核验](docs/D4-HOST-READINESS.md)已确认真实SDK导入/动态库加载；实际SDK通信/退出、同机材料、属性保存和机身事务/写入/恢复仍未证。
+主线是上游v2.1的原生Creative Look拟合。N1[固定源码审计](docs/UPSTREAM-V2.1-AUDIT.md)完成；N2[拟合/预测](docs/NATIVE-FIT-OFFLINE.md)和[配对标定/冻结验收](docs/NATIVE-VALIDATION.md)离线工具已具备，真实ST与相机精度仍待N4。N3已有完整程序/描述符、设置/资源及来源检查；[公开首次内部采集入口](docs/CAPTURE-FIRST-USE.md)已接通固定读取、独占/信号收尾和独立回执，**J3完整采集和J4真实材料检验已通过；当前为J5单槽导入准备，尚未导入或验证恢复**。另有[单槽目标/逆向验证](docs/SINGLE-SLOT-TARGET.md)及[私人事务包/独立重验](docs/SINGLE-SLOT-BUNDLE.md)，连接N2表、设置投影和68名称资源，包内含完整私人输入/目标/逆向；新增[程序worker绑定/离线编译与报告检查](docs/PROGRAM-WORKER-OFFLINE.md)，固定C仅在临时目录编译并删除，未执行；第六十一轮另完成[名称worker绑定/编译/四模式报告检查](docs/NAME-WORKER-OFFLINE.md)，D1离线完成；第六十二轮完成[设置单元正反向方案/快照阶段核对](docs/SETTINGS-PLAN-OFFLINE.md)，D2离线完成；第六十三轮完成[统一离线入口/演练/整体审阅](docs/OFFLINE-WORKFLOW.md)，D3离线完成，冻结D1–D3版本；第六十四轮[D4电脑端核验](docs/D4-HOST-READINESS.md)已确认真实SDK导入/动态库加载；J3/J4已完成同次材料采集、严格解析和离线消费者核验；属性保存、实际机身事务/写入/恢复仍未证。阶段解释见[2026-10-30总结](docs/PROGRESS-SUMMARY-2026-10-30.md)。
 
-首次采集只支持本人ILCE-7CM2原厂2.01及固定完整AP/CP指纹，要求实际版本/电量、管理员权限和新私人输出；服务认证/选读路径会改变临时状态，不加载模块或写程序/保存设置。材料检查点、内部终态、回执传递及CLI退出分开判断，见[证据/回执](docs/CAPTURE-EVIDENCE.md)。候选review仍是无设备操作的源码审阅，不能改JSON当采集许可。本人已确认官方2.01；[第六十九轮](research/LUT链路调查记录-第六十九轮.md)新作业在枚举边界失败，身份/认证未开始、0材料，尚无内部备份；当前仅做已有日志/源码分析与离线故障验证，不据正常画面或本地清理结果放行重采。
+首次完整采集只支持本人ILCE-7CM2原厂2.01及固定完整AP/CP指纹，要求实际版本/电量、管理员权限和新私人输出；服务认证/选读路径会改变临时状态，不加载模块或写程序/保存设置。有限probe的持续供电声明另见[服务读取说明](docs/CAPTURE-SERVICE-PROBE.md)，不能为复用完整入口虚构电量。材料检查点、内部终态、回执传递及CLI退出分开判断，见[证据/回执](docs/CAPTURE-EVIDENCE.md)。候选review仍是无设备操作的源码审阅，不能改JSON当采集许可。当前验证范围与设备状态以[交接](research/HANDOFF.md)为准，不据正常画面或本地清理结果放行重采。
 
 任意3D LUT的M2–M4保留研究支线，动态配置、有效传输、MAIN身份/时序未闭合，不视为通向完整JPEG的证明。旧FL2/FL3锁/安装器保持原样。总状态见[四列里程碑](plan.md)，交付顺序与收口条件见[后续计划](docs/DELIVERY-PLAN.md)，下一动作读[当前交接](research/HANDOFF.md)，历史证据查[轮次索引](research/ROUNDS.md)。
 

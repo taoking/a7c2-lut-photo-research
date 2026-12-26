@@ -208,6 +208,20 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'normalized'):
             load_project(self.project_path)
 
+    def test_white_interpolation_roundoff_is_bounded_and_genuine_overflow_rejected(self):
+        cube = self.demo / 'identity-17.cube'
+        cube.write_text('LUT_3D_SIZE 2\n' + '1 1 1\n' * 8)
+        reference, *_ = load_project(self.project_path)
+        samples = np.random.default_rng(201).uniform(0, 1, (12000, 3))
+        actual = reference(samples)
+        np.testing.assert_allclose(actual, np.ones_like(samples), rtol=0, atol=4e-16)
+        self.assertLessEqual(actual.max(), 1)
+        self.assertGreater(reference.output_roundoff_rows, 0)
+        for bad in (np.array([[1 + 1e-12, 1, 1]]), np.array([[-1e-12, 0, 0]]),
+                    np.array([[float('nan'), 0, 0]])):
+            with patch('lutphoto.nativefit.evaluate', return_value=bad), self.assertRaisesRegex(ValueError, 'normalized'):
+                reference([[.5, .5, .5]])
+
     def test_existing_directory_and_symlink_are_preserved(self):
         out = self.root/'out'
         out.mkdir()

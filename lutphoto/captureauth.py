@@ -143,8 +143,13 @@ class _RawAuth:
         self.driver, self.keys, self.budget = driver, keys, budget
         self.unknown = False
         self.accepted_bytes = 0
+        # Bounded position only: never retain challenges, proofs or responses.
+        self.position = None
+        self.exchanges = 0
 
     def _io(self, kind, raw=None, *, stop=False):
+        if self.position is not None and kind in ('read', 'write'):
+            self.position.update(direction=kind, boundary='AUTH_PRECHECK', returned_bytes=None)
         if self.unknown: raise RuntimeError('Unknown authentication outcome; no further I/O')
         maximum = AUTH.size if kind in ('read', 'write') else 0
         self.budget.check()
@@ -152,19 +157,27 @@ class _RawAuth:
         timeout = min(5000, int((self.budget.deadline - self.budget.clock()) * 1000))
         if timeout <= 0: raise TimeoutError('Authentication deadline expired')
         try:
+            if self.position is not None and kind in ('read', 'write'):
+                self.position['boundary'] = 'DRIVER_CALL'
             if kind == 'control':
                 result = self.driver.control_out(*(STOP if stop else START), b'', timeout)
                 if type(result) is not int or result != 0: raise ValueError('Control transfer did not return explicit zero length')
             elif kind == 'write':
                 result = self.driver.write(raw, timeout)
+                if self.position is not None:
+                    self.position.update(boundary='TRANSFER_CHECK', returned_bytes=result if type(result) is int and 0 <= result <= 65536 else None)
                 if type(result) is not int or result != AUTH.size: raise ValueError('Authentication packet send length differs')
                 self.budget.accept(AUTH.size)
                 self.accepted_bytes += AUTH.size
             else:
                 result = self.driver.read(AUTH.size, timeout)
+                if self.position is not None:
+                    self.position.update(boundary='TRANSFER_CHECK', returned_bytes=len(result) if type(result) is bytes and len(result) <= 65536 else None)
                 if type(result) is not bytes or len(result) != AUTH.size: raise ValueError('Authentication response must be one complete packet')
                 self.budget.accept(AUTH.size)
                 self.accepted_bytes += AUTH.size
+            if self.position is not None and kind in ('read', 'write'):
+                self.position['boundary'] = 'AUTH_POSTCHECK'
             self.budget.check()
             return result
         except BaseException:
@@ -176,8 +189,13 @@ class _RawAuth:
     def _exchange(self, command, data=b''):
         if command not in (1, 3, 5) or type(data) is not bytes or len(data) > 512:
             raise ValueError('Fixed authentication command required')
+        self.exchanges += 1
+        self.position = {'exchange': self.exchanges, 'request': {1:'CHALLENGE',3:'PROOF',5:'FINAL'}[command],
+                         'direction': None, 'boundary': 'AUTH_PRECHECK', 'requested_bytes': AUTH.size,
+                         'returned_bytes': None}
         self._io('write', AUTH.pack(~command & 0xffff, 0, data))
         packet = self._io('read')
+        self.position['boundary'] = 'RESPONSE_CHECK'
         cmd, salt, payload = AUTH.unpack(packet)
         return (~cmd & 0xffff) - salt, payload
 
@@ -186,10 +204,12 @@ class _RawAuth:
             for index in range(3):
                 algorithm, challenge = self._exchange(1)
                 if algorithm not in (2, 8): raise ValueError('Unsupported authentication algorithm/status')
+                self.position['boundary'] = 'PROOF_BUILD'
                 status, _ = self._exchange(3, _proof(self.keys, self.driver.pid, index, algorithm, challenge))
                 if status != 4: raise ValueError('Authentication proof response rejected')
             status, data = self._exchange(5)
             if status != 6 or data[0] != 1: raise ValueError('Authentication final response rejected')
+            self.position['boundary'] = 'COMPLETE'
         except BaseException:
             self.unknown = True
             raise

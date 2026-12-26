@@ -1,0 +1,175 @@
+{
+  "schema": "a7c2-synthetic-job-simulation/1",
+  "scenario": "all",
+  "results": [
+    {
+      "route": "install",
+      "expected_outcome_observed": true,
+      "outcome": "simulated_body_and_exit_checked",
+      "requests": 1576,
+      "request_bound": 1576,
+      "worker_triggers": 10,
+      "payload_bytes": 666464,
+      "payload_bound": 84510374
+    },
+    {
+      "route": "restore",
+      "expected_outcome_observed": true,
+      "outcome": "simulated_body_and_exit_checked",
+      "requests": 1432,
+      "request_bound": 1432,
+      "worker_triggers": 8,
+      "payload_bytes": 661720,
+      "payload_bound": 67733158
+    },
+    {
+      "route": "undo_before_program",
+      "expected_outcome_observed": true,
+      "outcome": "simulated_body_and_exit_checked",
+      "requests": 1360,
+      "request_bound": 1360,
+      "worker_triggers": 7,
+      "payload_bytes": 658607,
+      "payload_bound": 59344550
+    },
+    {
+      "route": "install",
+      "expected_outcome_observed": true,
+      "outcome": "simulated_body_and_exit_checked",
+      "requests": 1576,
+      "request_bound": 1576,
+      "worker_triggers": 10,
+      "payload_bytes": 666464,
+      "payload_bound": 84510374
+    },
+    {
+      "route": "verify_target",
+      "expected_outcome_observed": true,
+      "outcome": "simulated_body_and_exit_checked",
+      "requests": 398,
+      "request_bound": 398,
+      "worker_triggers": 1,
+      "payload_bytes": 171755,
+      "payload_bound": 8553556
+    },
+    {
+      "route": "restore",
+      "expected_outcome_observed": true,
+      "outcome": "simulated_body_and_exit_checked",
+      "requests": 1432,
+      "request_bound": 1432,
+      "worker_triggers": 8,
+      "payload_bytes": 661720,
+      "payload_bound": 67733158
+    },
+    {
+      "route": "verify_source",
+      "expected_outcome_observed": true,
+      "outcome": "simulated_body_and_exit_checked",
+      "requests": 398,
+      "request_bound": 398,
+      "worker_triggers": 1,
+      "payload_bytes": 171755,
+      "payload_bound": 8553556
+    },
+    {
+      "route": "install",
+      "fault_worker": "entry",
+      "fault_mode": 0,
+      "outcome": "stopped_without_replay_or_exit",
+      "stage": "ENTRY_BOOT",
+      "requests": 198,
+      "expected_outcome_observed": true
+    },
+    {
+      "route": "install",
+      "fault_worker": "program",
+      "fault_mode": 0,
+      "outcome": "stopped_without_replay_or_exit",
+      "stage": "PROGRAM_NAMES_PREFLIGHT",
+      "requests": 274,
+      "expected_outcome_observed": true
+    },
+    {
+      "route": "install",
+      "fault_worker": "names",
+      "fault_mode": 0,
+      "outcome": "stopped_without_replay_or_exit",
+      "stage": "PROGRAM_NAMES_PREFLIGHT",
+      "requests": 346,
+      "expected_outcome_observed": true
+    },
+    {
+      "route": "install",
+      "fault_worker": "names",
+      "fault_mode": 1,
+      "outcome": "stopped_without_replay_or_exit",
+      "stage": "NAMES_FORWARD",
+      "requests": 418,
+      "expected_outcome_observed": true
+    },
+    {
+      "route": "install",
+      "fault_worker": "settings_before",
+      "fault_mode": 0,
+      "outcome": "stopped_without_replay_or_exit",
+      "stage": "SETTINGS",
+      "requests": 786,
+      "expected_outcome_observed": true
+    },
+    {
+      "route": "install",
+      "fault_worker": "settings_after",
+      "fault_mode": 0,
+      "outcome": "stopped_without_replay_or_exit",
+      "stage": "SETTINGS",
+      "requests": 922,
+      "expected_outcome_observed": true
+    },
+    {
+      "route": "install",
+      "fault_worker": "program",
+      "fault_mode": 1,
+      "outcome": "stopped_without_replay_or_exit",
+      "stage": "PROGRAM_WRITE",
+      "requests": 1138,
+      "expected_outcome_observed": true
+    },
+    {
+      "route": "install",
+      "fault_worker": "reload_before",
+      "fault_mode": 0,
+      "outcome": "stopped_without_replay_or_exit",
+      "stage": "RELOAD",
+      "requests": 1234,
+      "expected_outcome_observed": true
+    },
+    {
+      "route": "install",
+      "fault_worker": "wbi",
+      "fault_mode": 1,
+      "outcome": "stopped_without_replay_or_exit",
+      "stage": "RELOAD",
+      "requests": 1308,
+      "expected_outcome_observed": true
+    },
+    {
+      "route": "install",
+      "fault_worker": "reload_after",
+      "fault_mode": 0,
+      "outcome": "stopped_without_replay_or_exit",
+      "stage": "RELOAD",
+      "requests": 1376,
+      "expected_outcome_observed": true
+    }
+  ],
+  "all_expected_outcomes_observed": true,
+  "real_camera_io": false,
+  "real_authentication_exercised": false,
+  "synthetic_auth_transcripts_exercised": true,
+  "target_code_executed": false,
+  "qemu_executed": false,
+  "physical_cold_start_verified": false,
+  "camera_installation_complete": false,
+  "device_write_authorized": false
+}

@@ -15,6 +15,11 @@ from .capturestore import Store, _parent, _private, encoded
 
 c, m, p = t.c, t.m, t.p
 MIB = 1024 * 1024
+# Six before/target/inverse scopes retain reset and allocation metadata. The
+# pinned 2.01 template needs 4,686,954 bytes before any selected value changes.
+# This fixed artifact is regenerated and byte-compared, never decoded through
+# the separate four-state JSON contract; keep that decoder's 4 MiB cap intact.
+MAX_SETTINGS_PAYLOAD = 8 * MIB
 SCHEMA = 'a7c2-private-single-slot-bundle/1'
 MANIFEST = 'bundle.private.json'
 CORE = {'source/appFw.so': ('ap', p.MAX_PROGRAM), 'source/cpapp-b.bin': ('cp', p.MAX_PROGRAM),
@@ -25,7 +30,7 @@ LIMITS = {path: spec[1] for path, spec in CORE.items()}
 LIMITS.update({'resources/' + n: c.MAX_RESOURCE for n in c.RESOURCE_FILES})
 LIMITS.update({'evidence/target-appFw.so': p.MAX_PROGRAM, 'evidence/target-cpapp-b.bin': p.MAX_PROGRAM,
                'evidence/forward.private.json': c.MAX_JSON, 'evidence/reverse.private.json': c.MAX_JSON,
-               'evidence/settings-scoped.private.json': c.MAX_JSON, 'evidence/resource-inverse.private.json': c.MAX_JSON,
+               'evidence/settings-scoped.private.json': MAX_SETTINGS_PAYLOAD, 'evidence/resource-inverse.private.json': c.MAX_JSON,
                'evidence/review.private.json': 131072})
 LIMITS.update({f'evidence/resource-{index:03d}.bin': c.MAX_RESOURCE for index in range(68)})
 

@@ -509,12 +509,15 @@ class _Host:
         current=self._media()
         if self._topology(current)!=previous or any(row[2] for row in current[1].values()):raise ValueError('Media not fully unmounted')
 
+    def _profile_endpoints(self,profile,pid):
+        return _profile(profile,pid)
+
     def _open(self,key):
         def adopt():
             owner=_Owner(self,key,self.ops.open(key));self.owners.append(owner);return owner
         owner=self.step('OPEN_HANDLE',adopt)  # Adopt BEFORE ACK; failed logging still disposes.
         owner.profile=self.step('DESCRIPTOR',lambda:self.ops.descriptor(owner.device))
-        owner.incoming,owner.outgoing=_profile(owner.profile,key.pid)
+        owner.incoming,owner.outgoing=self._profile_endpoints(owner.profile,key.pid)
         active=self.step('KERNEL_ACTIVE',lambda:self.ops.active(owner.device))
         if type(active) is not bool or key.pid==SERVICE and active:raise ValueError('Unreviewed kernel driver state')
         if active:

@@ -304,8 +304,8 @@ def inspect_loads(raw):
             'relative_addends_in_load_ranges': True}
 
 
-def _compile_one(sources, kind, header, *, expected_windows=None):
-    """Compile pinned C in private temporary storage; inspect, never load it."""
+def _compile_payload(sources, kind, header, *, expected_windows=None):
+    """Return inspected bytes to the private builder; never load target code."""
     from elftools.common.exceptions import ELFError
     members = {'program': 'src/fl23/native/installer.c', 'names': 'src/looks/native/names.c'}
     if kind not in members or type(header) is not bytes or not 0 < len(header) <= 1024 * 1024:
@@ -357,7 +357,12 @@ def _compile_one(sources, kind, header, *, expected_windows=None):
         result = {**elf_report, 'upstream_C_source_sha256': sha(sources[member]),
                   'manifest_header_sha256': sha(header), 'assertions_sha256': sha(unit.encode()),
                   'compile_time_ABI_assertions_passed': True, 'target_code_executed': False}
-    return result
+    return result, raw
+
+
+def _compile_one(sources, kind, header, *, expected_windows=None):
+    """Compatibility review: retain no compiled payload in the result."""
+    return _compile_payload(sources, kind, header, expected_windows=expected_windows)[0]
 
 
 def compile_sources(sources):

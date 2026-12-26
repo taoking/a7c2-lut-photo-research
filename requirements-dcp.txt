@@ -1,0 +1,3 @@
+# Optional computer-only DCP reference conversion; no camera dependencies.
+-r requirements-lut.txt
+scipy==1.18.0

@@ -109,11 +109,38 @@ abort() after begin poisons the channel, including a partial outbound write.
         self.sequence, self.selected = 1, None
         self.active = self.unknown = self.blocked = self.exit_claimed = False
         self.result = None
+        self.validation = None
+        self.last_header = None
+        self.header_sequence_expected = None
+        # Only captureprobe enables this after its exact observed service
+        # layout and authentication. Full capture retains the original profile.
+        self._probe_ram_version3 = False
 
     def _check(self, maximum=0):
         self.budget.check()
         if self.wire_bytes + maximum > self.wire_limit:
             raise ValueError('Whole-session wire budget exceeded')
+
+    def _request_limit(self):
+        return MAX_REQUEST_BYTES
+
+    def request_capacity(self):
+        # A whole-job allocation is installed only on a fresh channel before
+        # authentication. All capability replacements copy the same object.
+        allocation = getattr(self, '_job_allocation', None)
+        if allocation is None:
+            return MAX_REQUESTS
+        from .jobcapacity import _Allocation
+        if type(allocation) is not _Allocation or allocation.budget is not self.budget:
+            raise ValueError('Whole-job allocation or shared budget differs')
+        return allocation.requests
+
+    def _header_version_allowed(self, version):
+        # The legacy profile remains unchanged. Complete service-first capture
+        # has a separate, explicitly activated fixed-request profile.
+        return version == 0 or (self._probe_ram_version3 is True and version == 3
+            and self.calls == 1 and self.name == 'ram'
+            and tuple(self.requests) == ('ram',) and not self.guard_names)
 
     def _poison(self):
         self.active = False
@@ -121,10 +148,14 @@ abort() after begin poisons the channel, including a partial outbound write.
         self.result = None
 
     def begin(self, name, sink=None):
+        self.validation = 'REQUEST_CHECK'
+        self.last_header = self.header_sequence_expected = None
         if self.active or self.blocked or self.exit_claimed:
             raise RuntimeError('Channel cannot issue another request')
         try:
             self._check()
+            if getattr(self, '_job_allocation', None) is not None:
+                self._job_allocation.material_check()
             if type(name) is not str or name not in self.requests:
                 raise ValueError('Unknown fixed read operation')
             spec = self.requests[name]
@@ -138,10 +169,10 @@ abort() after begin poisons the channel, including a partial outbound write.
                     raise ValueError('Fresh correctly bounded shared-budget Sink required')
             elif sink is not None:
                 raise ValueError('Select response has no payload sink')
-            if self.calls >= MAX_REQUESTS or self.sequence > 0xffff:
+            if self.calls >= self.request_capacity() or self.sequence > 0xffff:
                 raise ValueError('Request/sequence budget exhausted; no wrap')
             packet = HEADER.pack(len(spec.data), spec.pfunc, self.sequence, 0, 0, 0, 0) + spec.data
-            if len(packet) > MAX_REQUEST_BYTES:
+            if len(packet) > self._request_limit():
                 raise ValueError('Fixed request exceeds wire allowance')
             self._check(len(packet))
         except BaseException:
@@ -155,16 +186,21 @@ abort() after begin poisons the channel, including a partial outbound write.
         self.total = self.frames = 0
         self.prefix = bytearray()
         self.result = None
+        self.validation = 'REQUEST_READY'
         return packet
 
     def next_read(self):
         if not self.active:
             raise RuntimeError('No active response')
         try:
+            if getattr(self, '_job_allocation', None) is not None:
+                self._job_allocation.material_check()
             if self.feeds >= MAX_FEEDS:
                 raise ValueError('Read-result budget exhausted')
             self._check(self.need)
             left = int((self.budget.deadline - self.budget.clock()) * 1000)
+            if getattr(self, '_job_allocation', None) is not None:
+                left = min(left, self._job_allocation.material_timeout_ms())
             if left <= 0:
                 raise TimeoutError('Protocol deadline expired')
             return Read(self.phase, self.need, left)
@@ -184,6 +220,7 @@ abort() after begin poisons the channel, including a partial outbound write.
             raise RuntimeError('Unsolicited read result outside an active response')
         expected = self.next_read()
         try:
+            self.validation = 'READ_SHAPE'
             if type(raw) is not bytes or len(raw) > expected.maximum:
                 raise ValueError('Invalid or excessive read result')
             self.feeds += 1
@@ -191,21 +228,27 @@ abort() after begin poisons the channel, including a partial outbound write.
             if not raw:
                 return None
             if self.phase == 'header':
+                self.validation = 'HEADER_LENGTH'
                 if len(raw) != HEADER.size:
                     raise ValueError('Short Senser header')
                 size, pfunc, seq, version, micon, offset, response = HEADER.unpack(raw)
-                # Echo/zero-field restrictions are defensive design decisions,
-                # NOT established reply invariants of a physical ILCE-7CM2.
+                self.last_header = (size, pfunc, seq, version, micon, offset, response)
+                self.header_sequence_expected = self.sequence
+                self.validation = 'HEADER_PROFILE'
+                # One probe observed version 3 on the first RAM response.
+                # No broader reply profile has been established on hardware.
                 if (seq != self.sequence or pfunc != self.spec.pfunc
-                        or version or micon or offset):
+                        or not self._header_version_allowed(version) or micon or offset):
                     raise ValueError('Unreviewed header profile or wrong sequence')
                 maximum = self.spec.limit + (4 if self.spec.status_prefix else 0)
                 self.frames += 1
                 amount = min(size, FRAME)
+                self.validation = 'HEADER_BOUNDS'
                 if (size > maximum or self.total + amount > maximum
                         or self.frames > max(1, (maximum + FRAME - 1) // FRAME)):
                     raise ValueError('Declared or cumulative response exceeds fixed bound')
                 prefix_left = 4 - len(self.prefix) if self.spec.status_prefix else 0
+                self.validation = 'PAYLOAD_BUDGET'
                 if self.budget.used + max(0, amount - prefix_left) > self.budget.limit:
                     raise ValueError('Declared frame exceeds remaining payload budget')
                 # Do not infer monotonic remaining-size fields: fixed PMCA only
@@ -217,6 +260,7 @@ abort() after begin poisons the channel, including a partial outbound write.
                 else:
                     return self._frame_end()
             elif self.phase == 'data':
+                self.validation = 'PAYLOAD_WRITE'
                 payload = raw
                 if self.spec.status_prefix and len(self.prefix) < 4:
                     n = min(4 - len(self.prefix), len(raw))
@@ -245,6 +289,7 @@ abort() after begin poisons the channel, including a partial outbound write.
         self.need = min(self.frame_left, BLOCK)
 
     def _frame_end(self):
+        self.validation = 'FRAME_END'
         if self.more:
             self.phase, self.need = 'header', HEADER.size
             return None

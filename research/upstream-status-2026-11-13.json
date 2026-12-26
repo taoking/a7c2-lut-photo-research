@@ -1,0 +1,94 @@
+{
+  "schema": "a7c2-upstream-status/1",
+  "checked_date": "2026-11-13",
+  "timezone": "Asia/Singapore",
+  "purpose": "Research snapshot only; not a runtime dependency lock or device authorization",
+  "primary": {
+    "repository": "QAQLeonard/a7c2-tools",
+    "previous_repository": "QAQLeonard/a7c2-fl23-research",
+    "main": "68a08af8e55da76714a9127fed7f18bcdf0979d4",
+    "dev": "e86ff3de980cdf38a1282637e7e94ce3b0f956ec",
+    "release": {
+      "tag": "v3.0.3",
+      "commit": "782785641ca9f8b984940c7274b48706219e0da4",
+      "published_at": "2026-10-23T04:59:59Z"
+    },
+    "previous_dev": "084a130f47b414156ed69c75421665c2562afffa",
+    "dev_ahead_since_previous": 23,
+    "main_changes_since_previous": [
+      "README.md",
+      "README.zh-CN.md",
+      "docs/assets/sony-cloud-logo.png",
+      "docs/assets/sony-cloud-logo.svg"
+    ],
+    "compare_file_list_capped": false
+  },
+  "related": [
+    {
+      "repository": "Hearts-Ace/sony-r5-colorlab",
+      "commit": "06c35577255eddef641c695d179b0e6f699ffe62"
+    },
+    {
+      "repository": "Hearts-Ace/sony-a7r5-custom-firmware",
+      "commit": "d33aa69a239b3c4726ced8b52d548c1bbd5d7b48"
+    },
+    {
+      "repository": "injectiver/a7cr-creative-look-tools",
+      "commit": "48f3cb6cb02a1ad1da29f12d7ca97bdad1cb310f"
+    },
+    {
+      "repository": "lzh2016zzz/a7cr-fl23-research",
+      "commit": "43ba74441c8f10459ade41e84a379ad8005e6ef4"
+    },
+    {
+      "repository": "YuuLuo/a7c2-service-preload",
+      "commit": "1619f938663a36d41e72302a8cfee89a0f6acd1a"
+    },
+    {
+      "repository": "MDHan/a7c2-fl23-macos",
+      "commit": "41950d3eab53e0b801f315af07505a2d0d3f76af"
+    },
+    {
+      "repository": "ma1co/Sony-PMCA-RE",
+      "commit": "a82f5baaa8e9c3d9f28f94699e860fb2e48cc8e0"
+    },
+    {
+      "repository": "ma1co/fwtool.py",
+      "pull": 52,
+      "head": "3955d7890fc38daf942bb52827599bfe35de4a14",
+      "state": "open",
+      "merged": false
+    },
+    {
+      "repository": "YuuLuo/a7c2-camera-tools",
+      "commit": "f124d87c26110a82db54775bfa64a0843ff21410"
+    },
+    {
+      "repository": "751K/sony-look-bridge",
+      "previous_repository": "751K/sony-a7m5-looks",
+      "commit": "5959f8b3ec67fdcf728e30f00a84274b31fe13f0"
+    },
+    {
+      "repository": "fwindpeak/sony-arw-fl2-unlocker",
+      "commit": "042d1a6a0d8d69639bf6ed9ed854145c9ca6b26d",
+      "previous_commit": "9145c3ea34714f18fc8f61506c6139d213b6e387",
+      "ahead_since_previous": 18
+    }
+  ],
+  "reviewed_primary_files": [
+    "README.md",
+    "docs/zh-CN/changelog.md",
+    "docs/zh-CN/development.md",
+    "docs/zh-CN/lut-formats.md",
+    "src/looks/looktool/lookfile.py",
+    "src/looks/looktool/editrecipe.py",
+    "src/looks/looktool/rawidentity.py",
+    "src/looks/looktool/iconfile.py",
+    "src/looks/looktool/photofull.py",
+    "src/looks/looktool/fixedlooks.py",
+    "src/looks/looktool/devicesession.py"
+  ],
+  "unchanged_local_pins": true,
+  "hardware_tests_performed": false,
+  "new_runtime_migrated": false
+}

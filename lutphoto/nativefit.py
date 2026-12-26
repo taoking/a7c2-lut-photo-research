@@ -21,6 +21,7 @@ REGIONS = ('skin', 'gray', 'green', 'sky', 'highlights', 'shadows', 'saturated')
 MAX_JSON = 128 * 1024
 MAX_EVAL_PIXELS = 4_000_000
 MAX_METRIC_SAMPLES = 65536
+LUT_ROUNDOFF = 8 * np.finfo(np.float64).eps
 
 
 def digest(raw):
@@ -132,6 +133,23 @@ def load_project(path):
             'response_matrix': response.tolist(), 'reference_sha256': cube.sha256,
             'attribution': attribution, 'input_space': space, 'output_space': 'srgb',
             'domain_policy': policy, 'bridge': bridge_meta}
+    if 'dcp_conversion' in project:
+        with input_context('SOURCE_CHANGED'):
+            conversion = project['dcp_conversion']
+            if not isinstance(conversion, dict) or set(conversion) != {'report', 'sha256', 'look_stage_approximation_only'} or conversion['look_stage_approximation_only'] is not True:
+                raise ValueError('Explicit DCP conversion binding required')
+            report, report_sha = read_json(local_path(path.parent, conversion['report']))
+            if (any(not isinstance(report.get(key), dict) for key in ('conversion_acceptance', 'cube', 'model'))
+                    or report_sha != conversion['sha256'] or report.get('schema') != 'a7c2-offline-dcp-conversion/1'
+                    or report.get('upstream_commit') != UPSTREAM or report.get('project_exported') is not True
+                    or report.get('conversion_acceptance', {}).get('passed') is not True
+                    or report.get('cube', {}).get('sha256') != cube.sha256
+                    or report.get('model', {}).get('exported_sha256') != calibration_sha
+                    or report.get('input_space') != space or space != 'sony-st-srgb' or bridge is not None
+                    or report.get('output_space') != 'srgb'
+                    or any(report.get(flag) is not False for flag in ('actual_camera_accuracy_verified', 'full_adobe_renderer', 'device_integration_enabled'))):
+                raise ValueError('DCP conversion report/cube/model binding differs')
+            meta['dcp_conversion_sha256'] = report_sha
     return Reference(cube, bridge, response, policy), meta, seed, count, thresholds
 
 
@@ -140,6 +158,7 @@ class Reference:
         self.cube, self.bridge, self.response, self.policy = cube, bridge, response, policy
         self.clipped_rows = {'bridge_input': 0, 'lut_input': 0}
         self.rendered_rows = 0
+        self.output_roundoff_rows = 0
 
     def sample(self, cube, rgb, stage):
         outside = np.any((rgb < cube.domain_min) | (rgb > cube.domain_max), axis=1)
@@ -156,7 +175,14 @@ class Reference:
         self.rendered_rows += len(rgb)
         if self.bridge is not None:
             rgb = self.sample(self.bridge, rgb, 'bridge_input')
-        return self.sample(self.cube, rgb, 'lut_input')
+        result = self.sample(self.cube, rgb, 'lut_input')
+        # Eight nonnegative weighted corners may sum just above one. Nodes
+        # were already checked in load_project; tolerate only float64 roundoff,
+        # never normalize a genuine HDR/Log/out-of-range reference silently.
+        if not np.isfinite(result).all() or np.any((result < -LUT_ROUNDOFF) | (result > 1 + LUT_ROUNDOFF)):
+            raise InputProblem('LUT_OUTPUT', 'Interpolated reference output outside normalized sRGB')
+        self.output_roundoff_rows += int(np.count_nonzero(np.any((result < 0) | (result > 1), axis=1)))
+        return np.clip(result, 0, 1)
 
 
 def limits(report, thresholds):
@@ -217,6 +243,7 @@ def fit(project_path, directory, *, validation_lock=None):
               'fitting': fitting, 'synthetic_holdout': score, 'gray_ramp_reference_error': gray_score,
               'gray_ramp_neutrality': neutrality,
               'domain_clipping': reference.clipped_rows, 'reference_rows_evaluated': reference.rendered_rows,
+              'lut_output_roundoff_rows': reference.output_roundoff_rows, 'lut_output_roundoff_limit': LUT_ROUNDOFF,
               'acceptance': limits(score, thresholds), 'actual_camera_accuracy_verified': False,
               'device_integration_enabled': False, 'not_a_firmware_image': True,
               'missing_evidence': ['Independent Sony ST camera calibration',
@@ -333,6 +360,7 @@ def evaluate_photo(project_path, candidate_path, source, directory, *, st_input=
               'native_clipped_channels_full_image': clipped_channels,
               'native_clip_channel_denominator': len(pixels)*3,
               'domain_clipping': reference.clipped_rows, 'reference_rows_evaluated': reference.rendered_rows,
+              'lut_output_roundoff_rows': reference.output_roundoff_rows, 'lut_output_roundoff_limit': LUT_ROUNDOFF,
               'acceptance': limits(overall, thresholds), 'actual_camera_accuracy_verified': False}
     def png_writer(array):
         def write(f):

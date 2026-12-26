@@ -1,0 +1,23 @@
+{
+  "schema": "a7c2-program-lab-report-review/1",
+  "review_date": "2026-11-14",
+  "status": "passed",
+  "report": "research/arm-lab-program-linux.json",
+  "report_sha256": "bb14844384d3e136f10943391edf0f69a510049a97cad9888b091ca7290c031f",
+  "host_report": "research/arm-lab-program-host-2026-11-13.json",
+  "host_report_sha256": "d87aab929f6fa175d0e496c8be898a7553100d3fdd4ca315688055e46f23b30b",
+  "terminal_matches_saved_report": true,
+  "current_source_provenance_matches": true,
+  "all_case_fields_match_host": true,
+  "case_count": 23,
+  "accepted_reports": 6,
+  "rejected_reports": 17,
+  "complete_synthetic_file_hashes_match": true,
+  "expected_io_matches": true,
+  "original_report_preserved": true,
+  "container_rerun": false,
+  "full_regression_rerun": false,
+  "production_camera_ELF_executed": false,
+  "real_camera_io": false,
+  "J5_accepted": false
+}

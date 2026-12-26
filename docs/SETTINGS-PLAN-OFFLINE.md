@@ -1,8 +1,10 @@
 # N3 / D2：设置单元方案与程序、名称衔接
 
-第六十二轮提供 `lutphoto.settingsplan review/check`，从已独立重建的私人单槽包生成九个设置单元的原值、ST目标、逆向及操作前提，并核对显式提供的RAM/保存快照。**D2在离线范围完成，实际SDK属性读写/保存、机身事务、完整容器与恢复仍未验证。** 本模块没有设备接口或执行器。
+2026-11-06补充：本文的v2.1离线设置顺序尚未纳入运行ST同步及13字节数组连带变化，**不能直接作为相机执行顺序**。最新[单次调用组件与前置条件](J5-WORKER-INVOCATION.md)已记录接入缺口；旧包、旧方案及其冻结保持历史原义。
 
-依据QAQLeonard固定v2.1的devicesettings/devicejob流程和ma1co BK4解析；复用[单槽生成器](SINGLE-SLOT-TARGET.md)、[程序worker](PROGRAM-WORKER-OFFLINE.md)、[名称worker](NAME-WORKER-OFFLINE.md)和既有私有输出。来源/许可见[致谢](../ACKNOWLEDGEMENTS.md)。本轮正例全部自制，未加载真实SDK、读取私人材料或操作相机；当前原厂2.00及日常卡副本保留。
+第六十二轮提供 `lutphoto.settingsplan review/check`，从已独立重建的私人单槽包生成九个设置单元的原值、ST目标、逆向及操作前提，并核对显式提供的RAM/保存快照。2026-11-01新增`classify`，仅分类显式文件中的原/目标/已知混合值。**D2在离线范围完成，实际SDK属性读写/保存、机身事务、完整容器与恢复仍未验证。** 本模块没有设备接口或执行器。
+
+依据QAQLeonard固定v2.1的devicesettings/devicejob流程和ma1co BK4解析；复用[单槽生成器](SINGLE-SLOT-TARGET.md)、[程序worker](PROGRAM-WORKER-OFFLINE.md)、[名称worker](NAME-WORKER-OFFLINE.md)和既有私有输出。来源/许可见[致谢](../ACKNOWLEDGEMENTS.md)。第六十二轮正例全部自制；最新[J5官方模板整合与分类检查](J5-OFFLINE-PREPARATION.md)也只访问电脑文件，没有操作相机。当前机身事实以[交接](../research/HANDOFF.md)为准。
 
 ## 实际消费格式
 
@@ -52,6 +54,12 @@
 
 其他AP运行组及非保护CP记录只统计解码差异，不作为已验证保留范围；即使计数为0也不认证真实机身行为。`provided_snapshot_scope_checked_offline:true`不证明同机身、新鲜度、真实属性独立读回或保存。`independent_property_readback_verified`、`settings_save_verified`、`actual_program_and_name_stage_verified`、`actual_observation_origin_verified`、`complete_settings_transition_verified`、`other_runtime_groups_preservation_verified`、`outer_wrapper_verified`和`restore_verified`均false。
 
+## 分类已有设置文件
+
+`classify`与`check`使用同一包重建、快照解析、角色断言和保留范围检查，参数同`check`但没有`--stage`。它只允许九项当前值分别等于冻结源值或目标值，仍严格检查attr/reset/容量、未选AP字段和保护CP。未知值或结构变化拒绝；不会根据已知混合状态生成续写或保存操作。
+
+返回`SOURCE_VALUES`、`TARGET_VALUES`、`KNOWN_MIXTURE`或`SOURCE_AND_TARGET_IDENTICAL`，RAM与保存态分别统计。文件分类不证明同次采集、稳定性、独立属性读回或程序/资源状态；`resume_allowed`、`recovery_authorized`及`restore_verified`均false。详细命令及恢复审阅表见[J5准备](J5-OFFLINE-PREPARATION.md#恢复判定与现场收口)。报告内forward/reverse仍为原冻结方案，不能用作混合态的剩余执行方案；原`check --stage`继续拒绝部分状态。
+
 ## 顺序和停止条件
 
 组合方案在同一Reader锁内核对程序/名称的完整源/目标AP、槽位及contract，给出下列前提顺序，**不是执行脚本或可自动重放的状态机**：
@@ -67,6 +75,6 @@
 
 ## 结果与后续
 
-stdout只显示阶段、正向需写单元数和设备禁用标志；错误只给有限类型。成功0；材料/快照/来源/关闭/存储/输出失败1；结构参数错误2。失败保留部分/完整私人输出，不覆盖/修复/续跑；文件存在不证明调用或stdout成功。原包与观察文件只读，工作目录中的历史材料保持。
+`review/check`的stdout只显示阶段、正向需写单元数和设备禁用标志；`classify`显示阶段、分类及设备/续写禁用标志，不输出写入数。错误只给有限类型。成功0；材料/快照/来源/关闭/存储/输出失败1；结构参数错误2。失败保留部分/完整私人输出，不覆盖/修复/续跑；文件存在不证明调用或stdout成功。原包与观察文件只读，工作目录中的历史材料保持。
 
-[第六十二轮](../research/LUT链路调查记录-第六十二轮.md)记录21项新测试、六种自制来源的三个快照阶段及独立-S正例。下一交付D3统一离线入口、整条演练与整体审阅；完成后按[收口条件](DELIVERY-PLAN.md#离线开发收口条件)冻结版本，遇真实材料依赖就在检查点等待，不继续增加模拟轮次。D4–D6另行提示，当前不需连接或升级。见[交接](../research/HANDOFF.md)。
+[第六十二轮](../research/LUT链路调查记录-第六十二轮.md)记录21项新测试、六种自制来源的三个快照阶段及独立-S正例。D3离线审阅及J3/J4真实材料采集与检验现已完成；当前推进J5单槽准备，遵守[收口条件](DELIVERY-PLAN.md#离线开发收口条件)，不将模拟轮次替代实际成果。最新8项分类测试、官方模板整合和完整回归见[J5记录](J5-OFFLINE-PREPARATION.md#实际测试与交接)。当前无需连接相机，继续读[交接](../research/HANDOFF.md)。

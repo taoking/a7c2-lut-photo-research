@@ -227,7 +227,9 @@ class SlotTargetTests(unittest.TestCase):
             self.assertEqual((path.stat().st_ino, path.stat().st_mtime_ns, path.stat().st_ctime_ns), (info.st_ino, info.st_mtime_ns, info.st_ctime_ns))
 
     def test_cli_refuses_shared_or_repo_output_before_reading_materials(self):
-        shared = self.root / 'shared'; shared.mkdir(mode=0o755)
+        shared = self.root / 'shared'
+        shared.mkdir()
+        shared.chmod(0o755)  # Exercise the shared-parent guard even under umask 077.
         for output in (shared / 'new.json', Path(__file__).resolve().parents[1] / 'own-output.json'):
             with patch.object(t, 'check_files') as check: self.assertEqual(t.main(self.args(output)), 1)
             check.assert_not_called(); self.assertFalse(output.exists())

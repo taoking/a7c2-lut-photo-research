@@ -1,5 +1,7 @@
 # N3：程序 worker 绑定与离线编译
 
+2026-11-06接续：另有[私人模块构建与单次调用组件](J5-WORKER-INVOCATION.md)。新`workerbuild`可保存已检查模块；本文的旧审阅命令仍临时编译后删除。完整安装/恢复执行器及真机执行尚未完成。
+
 第六十轮提供 `lutphoto.programworker review/check-report`，消费已独立重建的[私人单槽包](SINGLE-SLOT-BUNDLE.md)，将完整程序前向/逆向绑定到固定 v2.1 程序 worker 元数据。可选交叉编译在临时目录完成，检查后删除头文件、模块和缓存。**没有模块导出、加载、安装或恢复入口，编译及报告结构通过不能证明机内执行。**
 
 正例仅为真实N2离线候选与自制程序/策略、BK4/UXC；固定上游C原字节参与真实编译，但没有真实原厂程序正例。本人原厂2.00及日常卡副本继续保留，现在不需升级、连接相机或读取移动盘。QAQLeonard/ma1co/ajalt来源、固定提交与许可见[致谢](../ACKNOWLEDGEMENTS.md)和[14成员审计](WORKER-CONTRACTS.md)。
